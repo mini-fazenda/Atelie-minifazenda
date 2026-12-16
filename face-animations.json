@@ -4,8 +4,8 @@
     "homem": {
       "closed": {
         "x": 0,
-        "y": 0,
-        "scale": 72
+        "y": 3,
+        "scale": 85
       },
       "falando1": {
         "x": 0,
@@ -26,8 +26,8 @@
     "mulher": {
       "closed": {
         "x": 0,
-        "y": 0,
-        "scale": 72
+        "y": 4,
+        "scale": 83
       },
       "falando1": {
         "x": 0,
