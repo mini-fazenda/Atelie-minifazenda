@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "genders": {
+    "homem": {
+      "closed": {
+        "x": 0,
+        "y": 0,
+        "scale": 72
+      },
+      "falando1": {
+        "x": 0,
+        "y": 0,
+        "scale": 100
+      },
+      "falando2": {
+        "x": 0,
+        "y": 0,
+        "scale": 100
+      },
+      "falando3": {
+        "x": 0,
+        "y": 0,
+        "scale": 100
+      }
+    },
+    "mulher": {
+      "closed": {
+        "x": 0,
+        "y": 0,
+        "scale": 72
+      },
+      "falando1": {
+        "x": 0,
+        "y": 0,
+        "scale": 100
+      },
+      "falando2": {
+        "x": 0,
+        "y": 0,
+        "scale": 100
+      },
+      "falando3": {
+        "x": 0,
+        "y": 0,
+        "scale": 100
+      }
+    }
+  }
+}

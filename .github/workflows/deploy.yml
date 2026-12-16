@@ -8,6 +8,10 @@ on:
       - 'menu-bridge.js'
       - 'index.html'
       - 'catalog.json'
+      - 'face-animations.json'
+      - 'face-animation.js'
+      - 'face-animations-editor.js'
+      - 'face-animations/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 permissions:
@@ -88,6 +92,16 @@ jobs:
           # O editor administrativo e a ponte continuam vindos do repositorio.
           for name in ('menu-bridge.js','index.html'):
               (out/name).write_bytes((root/name).read_bytes())
+          import shutil
+          animation=json.loads((root/'face-animations.json').read_text())
+          assert animation['version']==1
+          for gender in ('homem','mulher'):
+              for frame in ('closed','falando1','falando2','falando3'):
+                  v=animation['genders'][gender][frame]
+                  assert -200<=v['x']<=200 and -200<=v['y']<=200 and 10<=v['scale']<=300
+          for name in ('face-animations.json','face-animation.js','face-animations-editor.js'):
+              (out/name).write_bytes((root/name).read_bytes())
+          shutil.copytree(root/'face-animations',out/'face-animations',dirs_exist_ok=True)
           print(f'OK: {manifest["version"]} | {len(files)} arquivos | {count} ZIPs')
           PY
       # Um artefato exclusivo por tentativa evita colisão ao reexecutar o workflow.
