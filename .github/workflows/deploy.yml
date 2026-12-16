@@ -16,6 +16,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read # Consultar a disponibilidade do artefato antes do deploy.
   pages: write
   id-token: write
 concurrency:
@@ -109,6 +110,25 @@ jobs:
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: site
+      - name: Aguardar artefato disponivel no GitHub Pages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          # O upload pode terminar antes de a API listar o artefato.
+          # Consultar o mesmo run e nome usados pelo deploy, sem reutilizar pacote antigo.
+          for attempt in {1..18}; do
+            if result=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -f name="$ARTIFACT_NAME" 2>/dev/null) &&
+               jq -e --arg name "$ARTIFACT_NAME" 'any(.artifacts[]?; .name == $name and .expired == false and .size_in_bytes > 0)' <<<"$result" >/dev/null; then
+              echo "Artefato confirmado na API: $ARTIFACT_NAME"
+              exit 0
+            fi
+            echo "Aguardando registro do artefato ($attempt/18)..."
+            if [ "$attempt" -lt 18 ]; then sleep 5; fi
+          done
+          echo "::error::Artefato ainda indisponivel na API apos 18 consultas. Reexecute a publicacao."
+          exit 1
       - name: Publicar GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
