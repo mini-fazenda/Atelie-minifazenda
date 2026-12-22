@@ -149,10 +149,11 @@ function paint(s,now){
   const rest=parts[upper].rest;
   turn(upper,rest+angle*.70);
   if(!near)draw(upper);
+  else if(parts.fold&&angle>0){g.save();g.globalAlpha=Math.min(1,angle*5);draw('fold');g.restore()}
   turn(sleeve,angle*.25);
-  if(!near||angle>0)draw(sleeve);
+  if(!near&&!parts[sleeve].cuff)draw(sleeve);
   turn(hand,-rest*.68-angle*.25+.018*Math.sin(breath-.48)*(1-m));
-  if(near||rear||side==='L')draw(hand);
+  if(near||rear||side==='L'){draw(hand);if(parts[sleeve].cuff)draw(sleeve)}
   g.restore();
  }
  arm('L',6,false);
@@ -163,7 +164,7 @@ function paint(s,now){
  // com a direção traseira conserva a direita da tela no primeiro plano.
  if(s.mirrored){leg('R',3);leg('L',0)}
  else{leg('L',0);leg('R',3)}
- if(!parts.skirt&&ref.id!=='mwp1cdppv1t9m04udye')draw('hip');
+ if(!parts.skirt)draw('hip');
  g.save();chestSpace();draw('chest');g.restore();
  if(parts.skirt){g.save();turn('skirt',.038*m*Math.sin(s.phase*2*Math.PI-.45)+.007*(1-m)*Math.sin(breath-.52));draw('skirt');g.restore()}
  if(!rear)arm('R',7,true);
