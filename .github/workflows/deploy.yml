@@ -12,6 +12,7 @@ on:
       - 'face-animation.js'
       - 'face-animations-editor.js'
       - 'face-animations/**'
+      - 'body/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 permissions:
@@ -105,6 +106,8 @@ jobs:
           shutil.copytree(root/'face-animations',out/'face-animations',dirs_exist_ok=True)
           print(f'OK: {manifest["version"]} | {len(files)} arquivos | {count} ZIPs')
           PY
+      - name: Validar e montar corpos articulados
+        run: python3 body/publish.py site
       # Um artefato exclusivo por tentativa evita colisão ao reexecutar o workflow.
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,13 @@
+# Corpos articulados v1
+
+A fonte de trabalho é o site montado com os pacotes verificados pelo primeiro passo Python em .github/workflows/deploy.yml. O catalog.json avulso é histórico. Na migração, a versão 5a8b17fad689a560 veio de sete ZIPs com 127 arquivos. Não se altera nenhum GIF. A pose idleBack de Largadex é PNG. Os dois padrões do jogo têm os mesmos prefixos de hash das fontes do Ateliê. O catálogo embutido não contém roupas.
+
+## Preparar uma peça
+
+1. Trabalhe numa cópia do site com os arquivos de assets. Inclua as quatro fontes com os hashes definitivos em catalog.json e mantenha os IDs históricos. Para um item unissex, use as mesmas fontes e layouts individuais por gênero.
+2. Em cuts.py marque em cada vista os limites manga/tronco, punhos, barra, gancho, tornozelos, centros dos pés e fim da saia (zero sem saia). Use 190 unidades de altura, topo 10 e centro 100. Confira as duas vistas em movimento, inclusive mãos fechando sobre a cintura e pés cruzados.
+3. Com Python 3, Pillow, numpy e opencv-python-headless, rode `python body/prepare.py site`. As fontes neutras vêm do primeiro quadro das poses paradas. Pillow compõe os GIFs com descarte para medir todas as silhuetas e durações em matrix.json. Os preenchimentos internos vêm do próprio tecido e das luvas. As pranchas WebP são sem perda. Os limites das fontes, pivôs e transformações estão em rigs.js. O editor aplica uma vez a diferença entre o layout editado e o layout de calibração.
+4. Copie renderer.js, rigs.js e os WebP de body para public/body no jogo. Rode `node --test tests/*.cjs` aqui e `npm test` e `node tests/body-browser.cjs ../atelie/site` no jogo. Confira uma cópia local com `python body/publish.py site` após extrair os pacotes. O script alinha catálogo, editor e menu e recalcula o manifesto do site, sem alterar os pacotes originais. Uma exportação pelo editor inclui os arquivos no próprio pacote. Mantenha a pasta body junto ao HTML e aos assets nos backups.
+5. Antes de liberar, confira visualmente em escala real. Publique o Ateliê primeiro e verifique o catálogo e o menu em conjunto. Depois atualize o jogo. Para reverter, restaure primeiro o jogo e depois a publicação anterior do Ateliê. Saves e preços não precisam de migração.
+
+A caminhada usa uma volta a cada 138 unidades percorridas (2,3 por passo de simulação a 60 Hz). As marcas das duas vistas são interpolações periódicas. A cabeça e a sombra permanecem externas. É uma aproximação por recortes, sem copiar os quadros completos da caminhada. Costuras e oclusões precisam de revisão artística a cada roupa, principalmente saias e luvas.

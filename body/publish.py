@@ -1,0 +1,77 @@
+"""Instala sobre o site dos ZIPs validados. Não modifica os arquivos históricos."""
+import base64,gzip,hashlib,json,re,sys
+from pathlib import Path
+
+def digest(b):
+    return hashlib.sha256(b).hexdigest()
+
+def encode(obj):
+    return json.dumps(obj,separators=(',',':'),ensure_ascii=False).replace('<',r'\u003c')
+
+def publish(site):
+    body=Path(__file__).parent
+    cat=json.loads((site/'catalog.json').read_text())
+    menu=(site/'menu.html').read_text()
+    editor=(body.parent/'index.html').read_text()
+    packed=re.search(r'(<script type="application/json" id="data">)(.*?)(</script>)',menu,re.S)
+    pack=json.loads(packed[2])
+    old=cat['catalogVersion']
+    assert pack['project']['catalogVersion']==old
+    db=json.loads((body/'rigs.js').read_text().split('=',1)[1].strip().rstrip(';'))
+    assert db['version']==1
+    files={'body/rigs.js':None,'body/renderer.js':None}
+    count=0
+    for gender,c in cat['characters'].items():
+        for it in [None,*c['items']['clothes']]:
+            ident=it['id'] if it else 'default'
+            rig=db['rigs'][ident]
+            assert gender in rig['layouts']
+            for pose in ['idleFront','idleBack','walkFront','walkBack']:
+                path=(it['animations'][pose] if it else c['poses'][pose]['body'])['src']
+                assert path==rig['sources'][pose] and (site/path).is_file(),(gender,ident,pose)
+                count+=1
+            (it or c)['bodyRig']={'version':1,'id':ident}
+            for v in rig['views'].values():
+                assert re.fullmatch('[a-z0-9]+-(front|back).webp',v['file'])
+                files['body/'+v['file']]=v['hash']
+                for part in v['parts'].values():
+                    assert len(part['pivot'])==2 and (not part['parent'] or part['parent'] in v['parts'])
+    (site/'body').mkdir(exist_ok=True)
+    for path,expected in files.items():
+        raw=(body.parent/path).read_bytes()
+        assert not expected or digest(raw)==expected,path
+        (site/path).write_bytes(raw)
+        files[path]=digest(raw)
+    metadata={'version':1,'hashes':files}
+    if cat.get('bodyArt')!=metadata:
+        cat['bodyArt']=metadata
+        cat['catalogVersion']=digest(encode(cat).encode())[:16]
+    version=cat['catalogVersion']
+    pack['project'].update(cat)
+    menu=menu[:packed.start(2)]+encode(pack)+menu[packed.end(2):]
+    if 'MF_BODY_PREVIEW_BEGIN' not in menu:
+        block=re.search('  // MF_BODY_PREVIEW_BEGIN.*?// MF_BODY_PREVIEW_END',editor,re.S)[0]
+        anchor="  if(!i){i=document.createElement('img');i.alt=key;"
+        assert menu.count(anchor)==1
+        menu=menu.replace(anchor,block+'\n'+anchor)
+        menu=menu.replace('<main class="box">','<script src="body/rigs.js?v=1"></script><script src="body/renderer.js?v=1"></script><main class="box">')
+    assert 'body/renderer.js' in menu
+    menu=menu.replace('menu-bridge.js?v='+old,'menu-bridge.js?v='+version)
+    project=base64.b64encode(gzip.compress(encode(cat).encode(),mtime=0)).decode()
+    editor,n=re.subn('name="mf-project-gzip" content="[^"]+"','name="mf-project-gzip" content="'+project+'"',editor)
+    assert n==1
+    for path,content in [('index.html',editor),('menu.html',menu)]:
+        for key in ['rigs','renderer']:
+            content=re.sub(r'body/'+key+r'\.js\?v=[a-z0-9]+','body/'+key+'.js?v='+version,content)
+        (site/path).write_text(content)
+    (site/'catalog.json').write_text(encode(cat))
+    release=json.loads((site/'release.json').read_text())
+    release['version']=version
+    (site/'release.json').write_text(encode(release))
+    manifest=json.loads((site/'manifest.json').read_text())
+    manifest['version']=version
+    manifest['files']=[dict(name=f.relative_to(site).as_posix(),size=f.stat().st_size,sha256=digest(f.read_bytes()))
+                       for f in sorted(site.rglob('*')) if f.is_file() and f.name!='manifest.json']
+    (site/'manifest.json').write_text(encode(manifest))
+    print(version,count,'poses',len(files)-2,'pranchas')
+if __name__=='__main__':publish(Path(sys.argv[1]))
