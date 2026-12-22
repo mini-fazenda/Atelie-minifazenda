@@ -43,7 +43,7 @@ function resolve(src,gender,pose,id){
  const original=rig.sources[pose],name=src.split(/[?#]/)[0].split('/').pop();
  if(!original||!(original.endsWith('/'+name)||(!id&&name==='spr-'+original.slice(7,23)+'.gif')))return;
  const rear=pose.endsWith('Back'),view=rig.views[rear?'Back':'Front'];
- if(!view?.parts?.chest||!view?.file||!view.hash||!view.unit)return;
+ if(!view?.parts?.shoeR?.radius||!view?.parts?.chest||!view?.file||!view.hash||!view.unit)return;
  for(const part of ['hip','chest','upperL','upperR','sleeveL','sleeveR','handL','handR','thighL','thighR','shinL','shinR','shoeL','shoeR']){
   const r=view.parts[part];
   if(!r||r.rect?.length!==4||r.pivot?.length!==2||r.offset?.length!==2)return;
@@ -79,6 +79,9 @@ function sample(ref,actor,now=performance.now(),preview=false){
  state.x=actor.x;state.y=actor.y;state.at=now;
  if(state.ref?.view!==ref.view||state.ref.walking!==ref.walking)state.last=-Infinity;
  if(state.ref&&state.ref.walking!==ref.walking)state.drawn=now;
+ const mirrored=ref.rear&&actor.facing<0;
+ if(state.mirrored!==mirrored)state.last=-Infinity;
+ state.mirrored=mirrored;
  state.ref=ref;
  paint(state,now);
  return state.canvas;
@@ -104,62 +107,67 @@ function paint(s,now){
  }
  function leg(side,index){
   const thigh='thigh'+side,shin='shin'+side,shoe='shoe'+side;
-  const hip=parts[thigh].pivot,knee=parts[shin].pivot,ankle=parts[shoe].pivot;
-  const factor=parts.skirt ? .55 : 1,dx=v[index]*m*factor,lift=v[index+1]*m*factor;
-  const bend=lift*(rear ? .72 : -.85);
-  // As duas rotações se encontram no joelho. A projeção encurta no
-  // recolhimento. O sapato herda a posição, mas tem ângulo próprio.
-  const shift=dx*.17;
-  const a=-Math.atan2(dx*.43+bend,Math.max(14,knee[1]-hip[1]));
-  const b=-Math.atan2(dx*.40-bend,Math.max(14,ankle[1]-knee[1]));
-  const ky=knee[1]-lift*.38, kx=knee[0]+dx*.6+bend;
-  // Proteger a parte interna do joelho e do tornozelo nas flexões.
-  function joint(name,xx,yy,angle,anchor,tip){
-   g.save();g.translate(xx,yy);turn(name,angle);
-   if(m>.01&&!parts.skirt){
-    const x=anchor[0],y=anchor[1],h=tip[1]-y;
-    g.beginPath();if(g.roundRect)g.roundRect(x-18,y-7,36,h+11,8);else g.rect(x-18,y-7,36,h+11);g.clip();
-   }
-   draw(name);g.restore();
+  const boot=parts[shoe],radius=boot.radius;
+  const factor=parts.skirt&&radius<16 ? .57 : 1;
+  const dx=v[index]*m*factor,lift=Math.max(0,v[index+1])*m*factor;
+  const hipX=boot.x+dx*.04,hipY=parts.hip.pivot[1]-18;
+  const ankleX=boot.x+dx,ankleY=200-boot.depth-lift;
+  const kneeX=hipX+dx*.4+lift*(rear ? .72 : -.85),kneeY=(hipY+ankleY)/2;
+  const angle=v[index+2]*m;
+  const footX=boot.pivot[0],footY=boot.pivot[1];
+
+  // A curva contínua cobre os dois segmentos sem uma emenda no joelho.
+  function outline(){
+   const r=radius;
+   g.beginPath();
+   g.moveTo(hipX-r,hipY);
+   g.quadraticCurveTo(kneeX-r,kneeY,ankleX-r+3,ankleY+2);
+   g.lineTo(ankleX+r-3,ankleY+2);
+   g.quadraticCurveTo(kneeX+r,kneeY,hipX+r,hipY);
+   g.closePath();
   }
-  joint(thigh,shift,0,a,hip,knee);
-  joint(shin,kx-knee[0],ky-knee[1],b,knee,ankle);
-  g.save();g.translate(dx,-lift);turn(shoe,v[index+2]*m);draw(shoe);g.restore();
+  g.save();outline();g.fillStyle=boot.color;g.fill();g.clip();
+  function fabric(name,x,y,radians){
+   const part=parts[name];
+   g.save();g.translate(x,y);g.rotate(radians+part.rest);
+   g.translate(-part.pivot[0],-part.pivot[1]);draw(name);g.restore();
+  }
+  fabric(thigh,hipX,hipY+11,-Math.atan2(kneeX-hipX,kneeY-hipY));
+  fabric(shin,kneeX,kneeY,-Math.atan2(ankleX-kneeX,ankleY-kneeY));
+  g.restore();
+  outline();g.lineWidth=3.2;g.lineJoin='round';g.strokeStyle='#211912';g.stroke();
+  g.save();g.translate(ankleX,ankleY);g.rotate(angle+boot.rest);g.translate(-footX,-footY);
+  draw(shoe);g.restore();
  }
  function chestSpace(){
   g.translate(0,drop*.4-air*.7);turn('chest',sway*.7);
  }
- function arm(side,index){
+ function arm(side,index,near){
   const angle=v[index]*m;
+  const upper='upper'+side,sleeve='sleeve'+side,hand='hand'+side;
   g.save();chestSpace();
-  // O topo da manga permanece sob o ombro ao cruzar a cintura.
-  const shoulder=parts['upper'+side].pivot;
-  g.save();g.beginPath();g.ellipse(shoulder[0]+(side==='L'?-4:4),shoulder[1]-3,13,9,0,0,Math.PI*2);g.clip();
-  draw('upper'+side);g.restore();
-  g.translate(-sway*6,(1-m)*Math.sin(breath-.32)*.8);
-  turn('upper'+side,angle*.76);
-  g.save();g.beginPath();g.rect(0,shoulder[1]-4,200,200);g.clip();
-  draw('upper'+side);g.restore();
-  turn('sleeve'+side,angle*.38);draw('sleeve'+side);
-  turn('hand'+side,-angle*.36+.025*Math.sin(breath-.48)*(1-m));draw('hand'+side);
+  const rest=parts[upper].rest;
+  turn(upper,rest+angle*.70);
+  if(!near)draw(upper);
+  turn(sleeve,angle*.25);
+  if(!near||angle>0)draw(sleeve);
+  turn(hand,-rest*.68-angle*.25+.018*Math.sin(breath-.48)*(1-m));
+  if(near||rear||side==='L')draw(hand);
   g.restore();
  }
- if(rear){leg('R',3);leg('L',0)}else{leg('L',0);leg('R',3)}
- g.save();if(m&&!parts.skirt&&ref.id!=='mwp1cdppv1t9m04udye'){g.beginPath();g.ellipse(parts.hip.pivot[0],parts.hip.pivot[1]-9,32,14,0,0,Math.PI*2);g.clip()}draw('hip');g.restore();
- arm('L',6);
- if(rear)arm('R',7);
- g.save();chestSpace();
- if(m&&!parts.skirt){
-  // A manga cobre essa lateral em repouso. Arredondar a área oculta
-  // que fica à mostra quando o cotovelo se afasta da cintura.
-  const waist=parts.chest.pivot[1];
-  g.beginPath();g.moveTo(0,0);g.lineTo(200,0);g.lineTo(200,54);
-  g.lineTo(137,59);g.quadraticCurveTo(148,waist+8,119,waist+8);
-  g.lineTo(0,waist+8);g.closePath();g.clip();
- }
- draw('chest');g.restore();
+ arm('L',6,false);
+ arm('R',7,false);
+ // O pincel desenha do fundo para a frente. A perna inteira à esquerda
+ // fica atrás da direita inclusive no cruzamento da vista de costas.
+ // O adaptador espelha o canvas pronto. Inverter a ordem local junto
+ // com a direção traseira conserva a direita da tela no primeiro plano.
+ if(s.mirrored){leg('R',3);leg('L',0)}
+ else{leg('L',0);leg('R',3)}
+ if(!parts.skirt&&ref.id!=='mwp1cdppv1t9m04udye')draw('hip');
+ g.save();chestSpace();draw('chest');g.restore();
  if(parts.skirt){g.save();turn('skirt',.038*m*Math.sin(s.phase*2*Math.PI-.45)+.007*(1-m)*Math.sin(breath-.52));draw('skirt');g.restore()}
- if(!rear)arm('R',7);
+ if(!rear)arm('R',7,true);
+
 }
 function layout(ref,pos){
  const [x,y,w]=ref.layout;

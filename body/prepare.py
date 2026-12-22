@@ -4,122 +4,227 @@ import sys,json,hashlib,math
 import cv2 as cv
 import numpy as np
 from PIL import Image
-from cuts import CUTS
+from cuts import CUTS,FABRIC
 root=Path(sys.argv[1])
 dest=Path(__file__).parent
 data=json.loads((root/'catalog.json').read_text())
+# Origem local no eixo do traje. A margem acomoda mãos e sapatos abertos.
 S=2
-Y,X=np.mgrid[:220*S,:200*S]/S
+Y,X=np.mgrid[:230*S,:260*S]/S
+X-=30
 def polygon(coords):
+    pts=np.asarray(coords,dtype=float).reshape(-1,2)
     mask=np.zeros(X.shape,np.uint8)
-    cv.fillPoly(mask,[np.rint(np.array(coords).reshape(-1,2)*S).astype(np.int32)],1)
+    cv.fillPoly(mask,[np.rint((pts+[30,0])*S).astype(np.int32)],1)
     return mask.astype(bool)
-def atlas(source,ident,back):
-    im=Image.open(root/source).convert('RGBA')
-    bbox=im.getbbox()
-    im=im.crop(bbox)
-    w=round(im.width*S*190/im.height)
+
+def normalized(im,index):
+    im.seek(index)
+    frame=im.convert('RGBA')
+    frame=frame.crop(frame.getbbox())
+    w=round(frame.width*S*190/frame.height)
     rgba=np.zeros((*X.shape,4),np.uint8)
-    x=(200*S-w)//2
-    rgba[10*S:200*S,x:x+w]=np.asarray(im.resize((w,190*S),Image.Resampling.LANCZOS))
-    valid=rgba[:,:,3]>8
-    left,right,wl,wr,hem,crotch,al,ar,xl,xr,skirt=CUTS[ident][back]
+    x=(260*S-w)//2
+    rgba[10*S:200*S,x:x+w]=np.asarray(frame.resize((w,190*S),Image.Resampling.LANCZOS))
+    return rgba
+
+def compact(mask):
+    a=mask.astype('uint8')
+    n,labels,stats,_=cv.connectedComponentsWithStats(a)
+    assert n>1
+    return labels==1+np.argmax(stats[1:,4])
+
+def atlas(source,ident,back,walk):
+    bbox=Image.open(root/source).convert('RGBA').getbbox()
+    spread,stride,left,right,wrist,hem,feet,hip=CUTS[ident][back]
+    gif=Image.open(root/walk)
+    upper=normalized(gif,spread)
+    lower=normalized(gif,stride)
+    cx,join,radius=hip
+    skirt=ident in ('mxge5qxdg198orn81vw','mwp1521uvao5i7y55tn','mwmg4yca6lpt6lv3eg3')
+    jester=ident=='mwp1cdppv1t9m04udye'
+    reindeer=ident=='mwp0vdtjjheiszpt00i'
     parts={}
-    def cut(name,mask,pivot,parent,z,extra=None):
-        a=mask&valid
-        # Remover pontas de contorno que pertencem à camada vizinha.
-        radius=3 if name.startswith(('thigh','shin','hip')) else 5
-        opened=cv.morphologyEx(a.astype('uint8'),cv.MORPH_OPEN,cv.getStructuringElement(cv.MORPH_ELLIPSE,(radius*2+1,)*2))
-        n,labels,stats,_=cv.connectedComponentsWithStats(opened)
-        if n>1:
-            a=(stats[:,4][labels]>max(stats[1:,4])*.09)&(labels>0)
-        buf=np.where(a[:,:,None],rgba,0)
-        # Completar o interior da articulação com a cor da própria peça.
-        if extra is not None:
-            inside=cv.erode(a.astype('uint8'),np.ones((9,9),np.uint8))>0
-            if not inside.any(): inside=a
-            assert inside.any(),(ident,name)
-            _,idx=cv.distanceTransformWithLabels((~inside).astype('uint8'),cv.DIST_L2,5,labelType=cv.DIST_LABEL_PIXEL)
-            patch=extra&~a
-            buf[patch]=rgba[inside][idx[patch]-1]
-            if name=='skirt':
-                # Estender o tecido horizontalmente atrás da mão.
-                yy,xx=np.where(patch)
-                buf[yy,xx]=rgba[yy,np.clip((xx*.55+S*45).astype(int),0,rgba.shape[1]-1)]
-            if name.startswith('hand'):
-                colors=rgba[inside]
-                light=colors[colors[:,0]>100]
-                if light.size:buf[patch]=np.median(light,axis=0)
-        # Contorno interno nas bordas que ficam visíveis durante a passada.
-        solid=(buf[:,:,3]>80).astype('uint8')
-        border=(solid-cv.erode(solid,cv.getStructuringElement(cv.MORPH_ELLIPSE,(9,9))))>0
-        if name=='skirt':border&=(Y>hem+7)&(Y<line-7)
-        elif name.startswith('hand'):border&=Y>pivot[1]+6
-        elif name.startswith('shoe'):border&=Y>pivot[1]+3
-        elif name.startswith('upper'):border&=(Y>pivot[1]+5)&(Y<elbow-2)
-        elif name.startswith('sleeve'):border&=(Y>elbow+2)&(Y<wrist-2)
-        elif name.startswith('shin'):border&=(Y>pivot[1]+2)&(Y<ank-2)
-        elif name.startswith('thigh'):border&=(Y>pivot[1]+7)&(Y<knee-2)
-        elif name=='chest':border&=(Y>48)&(Y<waist-6)
-        else:border[:]=False
-        buf[border,:3]=np.minimum(buf[border,:3],[42,30,24])
+    def cut(name,src,mask,pivot,parent,z,**meta):
+        a=compact(mask&(src[:,:,3]>80))
+        a=cv.morphologyEx(a.astype('uint8'),cv.MORPH_OPEN,cv.getStructuringElement(cv.MORPH_ELLIPSE,(5,5)))
+        if name in ('chest','skirt','handL','handR'):
+            a=cv.morphologyEx(a,cv.MORPH_OPEN,cv.getStructuringElement(cv.MORPH_ELLIPSE,(11,11)))
+        buf=np.where(a[:,:,None],src,0)
+        if name.startswith('hand'):
+            # Fechar a área que a saia ocultava, usando a cor interna da luva.
+            if back and ident in ('mwmg4yca6lpt6lv3eg3','mwp1521uvao5i7y55tn','mwp1cdppv1t9m04udye'):
+                pads={
+                  'mwmg4yca6lpt6lv3eg3':[(40,101,17,22),(156,105,19,24)],
+                  'mwp1521uvao5i7y55tn':[(41,100,16,17),(157,105,19,23)],
+                  'mwp1cdppv1t9m04udye':[(42,96,16,14),(155,106,14,18)]}
+                mx,my,rx,ry=pads[ident][int(name=='handR')]
+                missing=(((X-mx)/rx)**2+((Y-my)/ry)**2<1)&(a==0)
+                buf[missing]=[219,179,129,255]
+                a[missing]=1
+            # Contorno nas partes antes cobertas pela roupa.
+            rim=(a>cv.erode(a,cv.getStructuringElement(cv.MORPH_ELLIPSE,(11,11))))&(Y>pivot[1]+9)
+            buf[rim,:3]=np.minimum(buf[rim,:3],[41,24,14])
+        if name=='chest':
+            # Refazer contorno nas laterais e barra, sem risco transversal no pescoço.
+            inner=cv.erode(a,cv.getStructuringElement(cv.MORPH_ELLIPSE,(11,11)))
+            rim=(a>inner)&(Y>55)&(Y<edge-3 if reindeer or skirt else True)
+            buf[rim,:3]=np.minimum(buf[rim,:3],[43,24,14])
         x,y,w,h=cv.boundingRect(buf[:,:,3])
-        assert w and h
-        parts[name]=dict(pivot=pivot,parent=parent,z=z,offset=[x/S,y/S],bitmap=buf[y:y+h,x:x+w])
+        assert w and h,(ident,name)
+        parts[name]=dict(pivot=pivot,parent=parent,z=z,offset=[x/S-30,y/S],bitmap=buf[y:y+h,x:x+w],**meta)
     core=np.ones(X.shape,bool)
-    for side,line,wrist in [('L',left,wl),('R',right,wr)]:
+    for i,(side,line) in enumerate([('L',left),('R',right)]):
         pts=list(map(int,line.split()))
-        edge=0 if side=='L' else 200
-        sx=pts[0]+(-5 if edge==0 else 5)
-        arm=polygon([edge,18,pts[0],pts[1]-6]+pts+[edge,pts[-1]])
-        arm&=Y<pts[-1]-2
-        core&=~arm
-        elbow=round((wrist+36)*.5)
-        def middle(y):
-            xs=X[(Y==y)&arm&valid]
-            return round((xs.min()+xs.max())/2) if xs.size else sx
-        ex=middle(elbow);wx=middle(wrist)
-        cap=((X-sx)/13)**2+((Y-pts[1]-6)/14)**2<1
-        cut('upper'+side,arm&(Y<=elbow+4),[sx,pts[1]],'chest',6,cap)
-        cut('sleeve'+side,arm&(Y>=elbow-3)&(Y<=wrist+3),[ex,elbow],'upper'+side,7)
-        hand=arm&(Y>=wrist-3)
-        far=side=='L'
-        mid=wx+(-2 if far else 1)
-        end=min(pts[-1]-3,float(Y[hand&valid].max()))
-        reach=(end-wrist)*.47
-        mitten=((X-mid)/(16 if far else 17))**2+((Y-wrist-reach)/reach)**2<1
-        cut('hand'+side,hand&(abs(X-mid)<25),[wx,wrist],'sleeve'+side,8,mitten)
-    waist=hem+7-0.004*(X-100)**2
-    if skirt: waist=hem+1-0.002*(X-100)**2
-    torso=core&(Y<=waist)
-    cut('chest',torso,[99,hem],'hip',4, (Y>=24)&(Y<waist-2)&(abs(X-99)<np.minimum(41,32+(Y-24)*.22)))
-    lower=core&~torso
-    if not skirt:
-        lower&=(Y>=hem+3)&((abs(X-(xl+xr)/2)<39)|(Y>min(al,ar)-5))
-    else:
-        lower&=Y>hem-4
-    if skirt:
-        line=skirt+5-.003*(X-100)**2
-        halfWidth=30+(.36 if skirt>140 else .25)*(Y-hem)
-        cut('skirt',lower&(Y<=line+1),[99,hem],'hip',5,(Y>=hem)&(Y<=line-6)&(abs(X-99)<halfWidth))
-        lower&=(Y>line)&(abs(X-(xl+xr)/2)<39)
-    split=(xl+xr)/2
-    join=max(skirt+6,min(crotch-4,min(al,ar)-6))
-    cut('hip',lower&(Y<=join+3)&(abs(X-split)<34),[split,join],None,3,(abs(X-split)<31)&(Y>=join-17)&(Y<=join))
-    for side,xx,ank,half in [('L',xl,al,X<split),('R',xr,ar,X>=split)]:
-        hx=round(xx*.74+split*.26)
-        knee=round((join+ank)/2)
-        leg=lower&half&((abs(X-xx)<20)|(Y>=ank-3))
-        if ident=='mwp1cdppv1t9m04udye':
-            leg|=core&half&(Y>ank-12)&(abs(X-xx)>16)
-            ank-=8
-        radius=min(15,max(10,abs(xx-split)*.92))
-        def joint(y,r):
-            return ((X-xx)/r)**2+((Y-y)/min(9,r))**2<=1
-        cut('thigh'+side,leg&(Y>=join-7)&(Y<=knee+4),[hx,join-4],'hip',2,joint(join,radius))
-        cut('shin'+side,leg&(Y>=knee-6)&(Y<=ank+4),[xx,knee],'thigh'+side,1,joint(knee,radius))
-        cut('shoe'+side,leg&(Y>=ank-2),[xx,ank],'shin'+side,0,joint(ank,radius)|(((X-xx)/14)**2+((Y-ank-9)/10)**2<1))
-    a=np.zeros((1024,640,4),np.uint8)
+        edge=230 if i else -30
+        direction=1 if i else -1
+        sx,sy=pts[0]+direction*8,pts[1]-5
+        wx,wy=wrist[i*2:i*2+2]
+        ax,ay=pts[0],pts[1]
+        arm=polygon([edge,0,ax+direction*8,ay-16]+pts+[edge,pts[-1]])
+        # Manter a cabeça arredondada da manga sob a gola. A interseção
+        # pertence às duas peças e não expõe um corte ao girar.
+        cap=((X-sx)/13)**2+((Y-sy)/13)**2<1
+        core&=(~arm|cap|(Y<sy-12))
+        root_cap=((X-sx)/15)**2+((Y-sy)/15)**2<1
+        arm=root_cap|(arm&((Y-sy)+(X-sx)*direction>1))
+        if jester:
+            arm&=Y>28
+            core|=Y<31
+        if ident=='mwmg4yca6lpt6lv3eg3':
+            core|=Y<48
+            arm&=Y>34
+        if ident=='mwmg4yca6lpt6lv3eg3':
+            arm&=Y<139
+        if ident=='mwp0vdtjjheiszpt00i' and not i:
+            arm|=(Y>101)&(Y<139)&(X<48)
+        if not jester and not skirt:
+            core&=~((Y>60)&(Y<hem[0]-3)&(abs(X-cx)>49))
+        if back and ident=='mwp1521uvao5i7y55tn' and not i:arm&=Y<119
+        ex,ey=(sx+wx)/2,(sy+wy)/2
+        # O eixo do recorte segue a manga, inclusive com o cotovelo aberto.
+        ux,uy=wx-sx,wy-sy
+        length=math.hypot(ux,uy)
+        along=((X-sx)*ux+(Y-sy)*uy)/length
+        angle=math.atan2(-ux,uy)
+        rest=direction*(-.28 if not skirt else -.41)
+        cut('upper'+side,upper,arm&(along<=length*.5+5),[sx,sy],'chest',1,rest=rest-angle)
+        cut('sleeve'+side,upper,arm&(along>=length*.5-5)&(along<=length+6),[ex,ey],'upper'+side,2)
+        cut('hand'+side,upper,arm&(along>=length-6),[wx,wy],'sleeve'+side,8,rest=angle-rest)
+    # Encontrar a linha escura da barra na vizinhança da curva marcada.
+    edge,middle=hem
+    half=53 if skirt else 44
+    line=middle-(middle-edge)*((X-cx)/half)**2
+    if reindeer:
+        line=middle-2+X*0
+    if not reindeer and not jester:
+        dark=(upper[:,:,:3].max(axis=2)<65)&(upper[:,:,3]>100)&core
+        contour=np.where(dark&(abs(Y-line)<6),Y,-1).max(axis=0)
+        line=np.where(contour>=0,contour+.25,line)
+    # A partir da axila só o intervalo contínuo central é tecido do tronco.
+    # Remove tiras soltas da manga que tocam a silhueta no ombro.
+    opaque=(upper[:,:,3]>80)&core
+    for row in range(61*S,151*S):
+        xs=np.flatnonzero(~opaque[row])
+        origin=(cx+30)*S
+        l=xs[xs<origin][-1];r=xs[xs>origin][0]
+        core[row,:l]=False
+        core[row,r:]=False
+    if jester:
+        line=140-((X-cx)/40)**2*16 if not back else 141-((X-cx)/40)**2*18
+        core&=~((X>124)&(Y>124)&(back==1))
+    if reindeer:line=129-((X-cx)/41)**2*13
+    if ident=='mwmg4yca6lpt6lv3eg3':
+        # Barrado branco separado dos sapatos, inclusive atrás da luva.
+        line=161-((X-100)/60)**2*10
+        for col in range(130,400):
+            rows=np.where((upper[280:328,col,3]>100)&(upper[280:328,col,:3].min(axis=1)>160))[0]
+            if len(rows):line[:,col]=(280+rows[-1])/S+2
+    # Suavizar somente rebarbas menores que a espessura da costura.
+    line=np.broadcast_to(cv.medianBlur(np.uint8(np.clip(line[0],0,220))[None,:],11),Y.shape)
+    top=core&(Y<=line)
+    top=cv.morphologyEx(top.astype('uint8'),cv.MORPH_OPEN,cv.getStructuringElement(cv.MORPH_ELLIPSE,(15,15)))>0
+    if not skirt and not jester:
+        # No fim da barra o contorno é contínuo; descartar fragmentos da calça.
+        top&=Y<=middle+1
+    if ident=='default' and not back:
+        top&=~((Y>118)&(X<71))
+    if ident=='mxge5qxdg198orn81vw':
+        top&=(Y<149)|((upper[:,:,0]>80)&(Y<159))
+    belt=80 if skirt else join
+    cut('chest',upper,top&(Y<=belt+6),[cx,belt],'hip',5)
+    if skirt:cut('skirt',upper,top&(Y>=belt-3),[cx,belt],'hip',6)
+    # Um quadril sem cortes retos entre as coxas.
+    pelvis=upper.copy()
+    pelvis[:,:,:3]=list(bytes.fromhex(FABRIC[ident]))
+    pelvis[:,:,3]=255
+    cut('hip',pelvis,((X-cx)/(radius*1.86))**2+((Y-join+10)/13)**2<1,[cx,join],None,4)
+    for i,side in enumerate(['L','R']):
+        xx,yy,deg=feet[i*3:i*3+3]
+        sign=1 if i else -1
+        theta=math.radians(deg)
+        c,s=math.cos(theta),math.sin(theta)
+        across=(X-xx)*c+(Y-yy)*s
+        height=(X-xx)*s-(Y-yy)*c
+        half=(X-(feet[0]+feet[3])/2)*sign>0
+        # Deixar o pompom inteiro, inclusive na parte alta do bico.
+        shoe=half&(height<4)&(Y>yy-24)
+        if skirt and radius<16:shoe&=Y>=max(164,yy-7)
+        shoeArt=lower
+        if jester:
+            # Usar as duas botas intactas do repouso, inclusive o guizo.
+            shoeArt=normalized(Image.open(root/source),0)
+            xx,yy=([(80,168),(112,169)],[(72,163),(101,172)])[back][i]
+            theta=0
+            split=86 if back else 96
+            shoe=((X-split)*sign>=0)&(Y>=yy-5)
+            shoe|=((X-xx)*sign>17)&(Y>=yy-15)
+            if back and not i:
+                # No repouso de costas a ponta da bota esquerda fica atrás
+                # do outro pé. Recuperar o mesmo modelo da bota visível.
+                shoeArt=shoeArt[:,::-1].copy()
+                xx,yy=98.5,172
+                shoe=(X<113)&((Y>=167)|((X<82)&(Y>=157)))
+                half=X<113
+                split=113
+            height=yy-Y
+            if not back:
+                shoe&=~((across*sign<-11)&(Y<yy-1))
+        cut('shoe'+side,shoeArt,shoe,[xx,yy],'shin'+side,3,rest=-theta)
+        # Cores e textura da perna vêm da mesma peça, entre barra e bota.
+        if jester:
+            lower=shoeArt
+            across=X-xx
+            half=(X-split)*sign>=0
+            c,s=1,0
+        leg=half&(abs(across)<radius+2)&(height>=0)&(height<=max(17,yy-join))
+        # Não levar traços da outra perna ou da luva para o interior da dobra.
+        fabric=lower.copy()
+        rgb=np.array(list(bytes.fromhex(FABRIC[ident])))
+        dist=np.linalg.norm(fabric[:,:,:3].astype(float)-rgb,axis=2)
+        bad=(dist>25)|(abs(across)>radius-4)
+        if jester or ident=='mwp1521uvao5i7y55tn':
+            bad=(abs(across)>radius-2)&(fabric[:,:,:3].max(axis=2)<58)
+        elif ident=='mvyt4j8br67s772tuv9' and not i:
+            bad=bad&((height>28)|(abs(across)>radius-4))
+        fabric[bad,:3]=rgb
+        fabric[leg,3]=255
+        if jester:
+            fabric[:,:,:3]=np.where(((height%10)<4)[:,:,None],[250,226,199],rgb)
+        knee=round((yy-join)*.48)
+        for name,h0,h1,pivot,parent,z in [
+            ('thigh',max(4,knee-6),max(knee+7,yy-join),yy-join,'hip',1),
+            ('shin',0,knee+5,knee,'thigh'+side,2)]:
+            cut(name+side,fabric,leg&(height>=h0)&(height<h1),[round(xx+s*pivot,2),round(yy-c*pivot,2)],parent,z,rest=-theta)
+        sole=parts['shoe'+side]
+        sole['depth']=round(float(-height[shoe&(shoeArt[:,:,3]>100)].min()),2)
+        sole['x']=cx+sign*(radius+2)
+        if skirt and radius<16:sole['x']=cx+sign*16
+        if jester:sole['x']=cx+sign*16
+        sole['radius']=radius
+        sole['color']='#'+FABRIC[ident]
+    split=cx
+    a=np.zeros((1500,640,4),np.uint8)
     x=y=h=2
     for name,part in parts.items():
         pixels=part.pop('bitmap');ph,pw=pixels.shape[:2]
@@ -137,7 +242,7 @@ def main():
             poses=it['animations'] if it else {k:v['body'] for k,v in c['poses'].items()}
             paths={k:v['src'] for k,v in poses.items()}
             if id not in rigs:
-                rigs[id]=dict(sources=paths,layouts={},views={s:atlas(paths['idle'+s],id,i) for i,s in enumerate(['Front','Back'])})
+                rigs[id]=dict(sources=paths,layouts={},views={s:atlas(paths['idle'+s],id,i,paths["walk"+s]) for i,s in enumerate(['Front','Back'])})
             assert rigs[id]['sources']==paths
             layouts=rigs[id]['layouts'][gender]={}
             for pose,src in paths.items():
