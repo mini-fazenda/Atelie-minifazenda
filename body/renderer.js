@@ -11,13 +11,13 @@ const previewActor={},width=320,height=285;
 // tornozelos (dx, elevação, ângulo), ombros, torção e compressão do peito.
 // Frente: 0,3,6,9,12,15,18,21. Costas: 6,8,11,13,16,18,1,3.
 const front=[
- [ -2,10,-.47,  4,0,-.03, .04, .04,-.02,0],
+ [ -2,11,-.47,  4,0,-.03,-.06, .04,-.02,0],
  [-12, 3,-.05, 11,1,-.12,-.18, .26, .04,3],
- [-22, 0, .14, 19,4,-.27,-.35, .48, .09,5],
+ [-26, 0, .17, 25,4,-.29,-.56, .54, .09,5],
  [-10, 1, .06, 10,9,-.47,-.22, .31, .06,2],
  [  3, 1,-.03, -8,9,-.39, .03, .00, .01,0],
  [ 12, 4,-.08,-18,0, .06, .30,-.21,-.04,3],
- [ 24, 7,-.20,-21,0, .25, .51,-.33,-.06,5],
+ [ 24, 7,-.20,-21,0, .25, .55,-.35,-.06,5],
  [ 10, 9,-.40,-11,0, .12, .29,-.23,-.04,2]
 ];
 const back=[
@@ -106,15 +106,24 @@ function paint(s,now){
   const thigh='thigh'+side,shin='shin'+side,shoe='shoe'+side;
   const hip=parts[thigh].pivot,knee=parts[shin].pivot,ankle=parts[shoe].pivot;
   const factor=parts.skirt ? .55 : 1,dx=v[index]*m*factor,lift=v[index+1]*m*factor;
-  const bend=lift*(rear ? .47 : -.52);
+  const bend=lift*(rear ? .72 : -.85);
   // As duas rotações se encontram no joelho. A projeção encurta no
   // recolhimento. O sapato herda a posição, mas tem ângulo próprio.
-  const shift=dx*.21;
-  const a=-Math.atan2(dx*.39+bend,Math.max(14,knee[1]-hip[1]));
+  const shift=dx*.17;
+  const a=-Math.atan2(dx*.43+bend,Math.max(14,knee[1]-hip[1]));
   const b=-Math.atan2(dx*.40-bend,Math.max(14,ankle[1]-knee[1]));
   const ky=knee[1]-lift*.38, kx=knee[0]+dx*.6+bend;
-  g.save();g.translate(shift,0);turn(thigh,a);draw(thigh);g.restore();
-  g.save();g.translate(kx-knee[0],ky-knee[1]);turn(shin,b);draw(shin);g.restore();
+  // Proteger a parte interna do joelho e do tornozelo nas flexões.
+  function joint(name,xx,yy,angle,anchor,tip){
+   g.save();g.translate(xx,yy);turn(name,angle);
+   if(m>.01&&!parts.skirt&&ref.id!=='mwp1cdppv1t9m04udye'){
+    const x=anchor[0],y=anchor[1],h=tip[1]-y;
+    g.beginPath();if(g.roundRect)g.roundRect(x-18,y-7,36,h+11,8);else g.rect(x-18,y-7,36,h+11);g.clip();
+   }
+   draw(name);g.restore();
+  }
+  joint(thigh,shift,0,a,hip,knee);
+  joint(shin,kx-knee[0],ky-knee[1],b,knee,ankle);
   g.save();g.translate(dx,-lift);turn(shoe,v[index+2]*m);draw(shoe);g.restore();
  }
  function chestSpace(){
@@ -123,17 +132,32 @@ function paint(s,now){
  function arm(side,index){
   const angle=v[index]*m;
   g.save();chestSpace();
+  // O topo da manga permanece sob o ombro ao cruzar a cintura.
+  const shoulder=parts['upper'+side].pivot;
+  g.save();g.beginPath();g.ellipse(shoulder[0]+(side==='L'?-4:4),shoulder[1]-3,13,9,0,0,Math.PI*2);g.clip();
+  draw('upper'+side);g.restore();
   g.translate(-sway*6,(1-m)*Math.sin(breath-.32)*.8);
-  turn('upper'+side,angle*.76);draw('upper'+side);
+  turn('upper'+side,angle*.76);
+  g.save();g.beginPath();g.rect(0,shoulder[1]-4,200,200);g.clip();
+  draw('upper'+side);g.restore();
   turn('sleeve'+side,angle*.38);draw('sleeve'+side);
   turn('hand'+side,-angle*.36+.025*Math.sin(breath-.48)*(1-m));draw('hand'+side);
   g.restore();
  }
  if(rear){leg('R',3);leg('L',0)}else{leg('L',0);leg('R',3)}
- draw('hip');
+ g.save();if(m&&!parts.skirt){g.beginPath();g.ellipse(parts.hip.pivot[0],parts.hip.pivot[1]-9,32,14,0,0,Math.PI*2);g.clip()}draw('hip');g.restore();
  arm('L',6);
  if(rear)arm('R',7);
- g.save();chestSpace();draw('chest');g.restore();
+ g.save();chestSpace();
+ if(m&&!parts.skirt){
+  // A manga cobre essa lateral em repouso. Arredondar a área oculta
+  // que fica à mostra quando o cotovelo se afasta da cintura.
+  const waist=parts.chest.pivot[1];
+  g.beginPath();g.moveTo(0,0);g.lineTo(200,0);g.lineTo(200,54);
+  g.lineTo(137,59);g.quadraticCurveTo(148,waist+8,119,waist+8);
+  g.lineTo(0,waist+8);g.closePath();g.clip();
+ }
+ draw('chest');g.restore();
  if(parts.skirt){g.save();turn('skirt',.038*m*Math.sin(s.phase*2*Math.PI-.45)+.007*(1-m)*Math.sin(breath-.52));draw('skirt');g.restore()}
  if(!rear)arm('R',7);
 }
