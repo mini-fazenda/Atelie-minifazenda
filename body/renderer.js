@@ -79,9 +79,6 @@ function sample(ref,actor,now=performance.now(),preview=false){
  state.x=actor.x;state.y=actor.y;state.at=now;
  if(state.ref?.view!==ref.view||state.ref.walking!==ref.walking)state.last=-Infinity;
  if(state.ref&&state.ref.walking!==ref.walking)state.drawn=now;
- const mirrored=ref.rear&&actor.facing<0;
- if(state.mirrored!==mirrored)state.last=-Infinity;
- state.mirrored=mirrored;
  state.ref=ref;
  paint(state,now);
  return state.canvas;
@@ -140,34 +137,46 @@ function paint(s,now){
   draw(shoe);g.restore();
  }
  function chestSpace(){
-  g.translate(0,drop*.4-air*.7);turn('chest',sway*.7);
+  g.translate(0,drop*.4);
+  // Expande o tronco a partir da cintura, sem deslocar os pés.
+  if(air){
+   g.translate(98,120);
+   g.scale(1+.018*air,1+.041*air);
+   g.translate(-98,-120);
+  }
+  turn('chest',sway*.7);
  }
  function arm(side,index,near){
-  const angle=v[index]*m;
+  const angle=v[index]*m+(side==='L'?1:-1)*.033*(1-m)*Math.sin(breath-.38);
   const upper='upper'+side,sleeve='sleeve'+side,hand='hand'+side;
   g.save();chestSpace();
   const rest=parts[upper].rest;
   turn(upper,rest+angle*.70);
   if(!near)draw(upper);
+  else if(rear){
+   // O ombro continua unido à gola. A manga cobre o flanco até o punho.
+   g.save();g.beginPath();
+   g.moveTo(120,36);g.quadraticCurveTo(132,51,174,44);
+   g.lineTo(174,110);g.lineTo(127,110);g.closePath();
+   g.clip();draw(upper);g.restore();
+  }
   else if(parts.fold&&angle>0){g.save();g.globalAlpha=Math.min(1,angle*5);draw('fold');g.restore()}
   turn(sleeve,angle*.25);
-  if(!near&&!parts[sleeve].cuff)draw(sleeve);
+  const foreground=near||side==='L';
+  if((rear?foreground:!near)&&!parts[sleeve].cuff)draw(sleeve);
   turn(hand,-rest*.68-angle*.25+.018*Math.sin(breath-.48)*(1-m));
-  if(near||rear||side==='L'){draw(hand);if(parts[sleeve].cuff)draw(sleeve)}
+  if(foreground){draw(hand);if(parts[sleeve].cuff)draw(sleeve)}
   g.restore();
  }
  arm('L',6,false);
  arm('R',7,false);
- // O pincel desenha do fundo para a frente. A perna inteira à esquerda
- // fica atrás da direita inclusive no cruzamento da vista de costas.
- // O adaptador espelha o canvas pronto. Inverter a ordem local junto
- // com a direção traseira conserva a direita da tela no primeiro plano.
- if(s.mirrored){leg('R',3);leg('L',0)}
- else{leg('L',0);leg('R',3)}
+ // O jogo espelha o corpo inteiro ao caminhar para a esquerda.
+ // A perna e o braço R passam juntos para a esquerda da tela.
+ leg('L',0);leg('R',3);
  if(!parts.skirt)draw('hip');
  g.save();chestSpace();draw('chest');g.restore();
  if(parts.skirt){g.save();turn('skirt',.038*m*Math.sin(s.phase*2*Math.PI-.45)+.007*(1-m)*Math.sin(breath-.52));draw('skirt');g.restore()}
- if(!rear)arm('R',7,true);
+ arm('R',7,true);
 
 }
 function layout(ref,pos){
