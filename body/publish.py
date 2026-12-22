@@ -8,6 +8,23 @@ def digest(b):
 def encode(obj):
     return json.dumps(obj,separators=(',',':'),ensure_ascii=False).replace('<',r'\u003c')
 
+def shop_cards(html, script):
+    # O menu publicado e o modelo de exportação do editor usam a mesma loja.
+    if 'function bindOutfitCards(' in html:
+        return html
+    image = """<img src="'+(assetSource(it.views?.front)||it.src||assetSource(it.views?.back)||'')+'" alt="">"""
+    canvas = '<canvas data-outfit width="152" height="152" aria-hidden="true"></canvas>'
+    anchor = 'function ui(){'
+    frame = 'requestAnimationFrame(draw);if(t-last<35)return;last=t;'
+    bind = "document.querySelector('#msg').textContent='Itens pagos selecionados: '"
+    for token in (image,anchor,frame,bind):
+        assert html.count(token)==1, token
+    return (html.replace(image, "'+(k==='clothes'?'"+canvas+"':'"+image+"')+'")
+            .replace(anchor,script+'\n'+anchor)
+            .replace(bind,'bindOutfitCards(a,g);'+bind)
+            .replace(frame,frame+'drawOutfitCards(t);')
+            .replace('.opts img{','.opts :is(img,canvas[data-outfit]){'))
+
 def publish(site):
     body=Path(__file__).parent
     cat=json.loads((site/'catalog.json').read_text())
@@ -42,13 +59,18 @@ def publish(site):
         assert not expected or digest(raw)==expected,path
         (site/path).write_bytes(raw)
         files[path]=digest(raw)
-    metadata={'version':1,'hashes':files}
+    cards=(body/'cards.js').read_text()
+    editor=shop_cards(editor,cards)
+    bridge=site/'menu-bridge.js'
+    bridge.write_text(re.sub(r'(\.opts(?:>button>| ))img\{',r'\1:is(img,canvas[data-outfit]){',bridge.read_text()))
+    metadata={'version':1,'hashes':files,'cards':digest(cards.encode())}
     if cat.get('bodyArt')!=metadata:
         cat['bodyArt']=metadata
         cat['catalogVersion']=digest(encode(cat).encode())[:16]
     version=cat['catalogVersion']
     pack['project'].update(cat)
     menu=menu[:packed.start(2)]+encode(pack)+menu[packed.end(2):]
+    menu=shop_cards(menu,cards)
     if 'MF_BODY_PREVIEW_BEGIN' not in menu:
         block=re.search('  // MF_BODY_PREVIEW_BEGIN.*?// MF_BODY_PREVIEW_END',editor,re.S)[0]
         anchor="  if(!i){i=document.createElement('img');i.alt=key;"
