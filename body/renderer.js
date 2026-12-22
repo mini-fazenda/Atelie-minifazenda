@@ -116,7 +116,7 @@ function paint(s,now){
   // Proteger a parte interna do joelho e do tornozelo nas flexões.
   function joint(name,xx,yy,angle,anchor,tip){
    g.save();g.translate(xx,yy);turn(name,angle);
-   if(m>.01&&!parts.skirt&&ref.id!=='mwp1cdppv1t9m04udye'){
+   if(m>.01&&!parts.skirt){
     const x=anchor[0],y=anchor[1],h=tip[1]-y;
     g.beginPath();if(g.roundRect)g.roundRect(x-18,y-7,36,h+11,8);else g.rect(x-18,y-7,36,h+11);g.clip();
    }
@@ -145,7 +145,7 @@ function paint(s,now){
   g.restore();
  }
  if(rear){leg('R',3);leg('L',0)}else{leg('L',0);leg('R',3)}
- g.save();if(m&&!parts.skirt){g.beginPath();g.ellipse(parts.hip.pivot[0],parts.hip.pivot[1]-9,32,14,0,0,Math.PI*2);g.clip()}draw('hip');g.restore();
+ g.save();if(m&&!parts.skirt&&ref.id!=='mwp1cdppv1t9m04udye'){g.beginPath();g.ellipse(parts.hip.pivot[0],parts.hip.pivot[1]-9,32,14,0,0,Math.PI*2);g.clip()}draw('hip');g.restore();
  arm('L',6);
  if(rear)arm('R',7);
  g.save();chestSpace();
