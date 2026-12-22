@@ -10,11 +10,11 @@ const {chromium}=require('playwright');
   for(const gender of ['homem','mulher']){
    await page.locator('[data-g="'+gender+'"]').click({timeout:3000});
    await page.locator('[data-tab="clothes"]').click({timeout:3000});
-   const cards=page.locator('#options canvas[data-outfit]');
+   const cards=page.locator("#options button:not([hidden]) canvas[data-outfit]");
    const count=await page.locator('#options button[data-id]').count();
    assert.ok(count>0);
-   assert.equal(await cards.count(),count);
-   await page.waitForFunction(()=>Array.from(document.querySelectorAll('#options canvas[data-outfit]')).every(c=>c.getContext('2d').getImageData(76,76,1,1).data[3]>0),null,{timeout:6000});
+   assert.equal(await page.locator("#options canvas[data-outfit]").count(),count);
+   await page.waitForFunction(()=>Array.from(document.querySelectorAll('#options button:not([hidden]) canvas[data-outfit]')).every(c=>c.getContext('2d').getImageData(152,152,1,1).data[3]>0),null,{timeout:6000});
    const frames=()=>cards.evaluateAll(cs=>cs.map(c=>c.toDataURL()));
    const first=await frames();
    await page.waitForTimeout(510);

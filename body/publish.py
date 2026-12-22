@@ -10,16 +10,23 @@ def encode(obj):
 
 def shop_cards(html, script):
     # O menu publicado e o modelo de exportação do editor usam a mesma loja.
+    html=html.replace("let activeCategory='hair'","let activeCategory='clothes'").replace("p=S.initialPose||'idleFront'","p='idleFront'")
+    start='// MF_SHOP_CARDS_START'
+    script=start+'\n'+script+'\n// MF_SHOP_CARDS_END\n'
     if 'function bindOutfitCards(' in html:
-        return html
+        marker=start if start in html else '// Compartilha as texturas com o personagem'
+        left=html.index(marker)
+        right=html.index('function ui(){',left)
+        return (html[:left]+script+html[right:]).replace('data-outfit width="152" height="152"','data-outfit width="304" height="304"')
     image = """<img src="'+(assetSource(it.views?.front)||it.src||assetSource(it.views?.back)||'')+'" alt="">"""
-    canvas = '<canvas data-outfit width="152" height="152" aria-hidden="true"></canvas>'
+    canvas = '<canvas data-outfit width="304" height="304" aria-hidden="true"></canvas>'
     anchor = 'function ui(){'
     frame = 'requestAnimationFrame(draw);if(t-last<35)return;last=t;'
     bind = "document.querySelector('#msg').textContent='Itens pagos selecionados: '"
     for token in (image,anchor,frame,bind):
         assert html.count(token)==1, token
-    return (html.replace(image, "'+(k==='clothes'?'"+canvas+"':'"+image+"')+'")
+    return (html
+            .replace(image, "'+(k==='clothes'?'"+canvas+"':'"+image+"')+'")
             .replace(anchor,script+'\n'+anchor)
             .replace(bind,'bindOutfitCards(a,g);'+bind)
             .replace(frame,frame+'drawOutfitCards(t);')
@@ -61,9 +68,17 @@ def publish(site):
         files[path]=digest(raw)
     cards=(body/'cards.js').read_text()
     editor=shop_cards(editor,cards)
+    # O exportador incorpora a ponte pronta, inclusive os recursos visuais.
+    css=(body/'boutique.css').read_text()
+    for token, path in [('FIELD', 'grama.webp'),('LILITA','Lilita.ttf')]:
+        css=css.replace('@@'+token+'@@',base64.b64encode((body/path).read_bytes()).decode())
+    js=(body/'boutique.js').read_text().replace('/*STYLE*/null',json.dumps(css))
     bridge=site/'menu-bridge.js'
-    bridge.write_text(re.sub(r'(\.opts(?:>button>| ))img\{',r'\1:is(img,canvas[data-outfit]){',bridge.read_text()))
-    metadata={'version':1,'hashes':files,'cards':digest(cards.encode())}
+    source=bridge.read_text()
+    assert source.count('// MF_BOUTIQUE')==1
+    bridge.write_text(source.replace('// MF_BOUTIQUE',js))
+    (site/'Lilita-OFL.txt').write_bytes((body/'Lilita-OFL.txt').read_bytes())
+    metadata={'version':1,'hashes':files,'cards':digest(cards.encode()),'menu':digest(bridge.read_bytes())}
     if cat.get('bodyArt')!=metadata:
         cat['bodyArt']=metadata
         cat['catalogVersion']=digest(encode(cat).encode())[:16]
