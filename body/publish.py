@@ -111,4 +111,17 @@ def publish(site):
                        for f in sorted(site.rglob('*')) if f.is_file() and f.name!='manifest.json']
     (site/'manifest.json').write_text(encode(manifest))
     print(version,count,'poses',len(files)-2,'pranchas')
+    # Prévia avulsa, sem alterar a vitrine ou o manifesto consumido pelo jogo.
+    reserved=body.parent/'reservados'/'velho-oeste-2027'
+    items=json.loads((reserved/'colecao.json').read_text())['items']
+    rigs=json.loads((reserved/'rigs.json').read_text())
+    heads=json.loads((body/'preview-heads.json').read_text())
+    assert len(items)==8 and all(i['hidden'] and i['locked'] and not i['purchasable'] for i in items)
+    dest=site/'preview-oeste'
+    (dest/'acessorios').mkdir(parents=True,exist_ok=True)
+    for folder, pattern, target in [(reserved/'body','*.webp',dest),(reserved/'acessorios','*.webp',dest/'acessorios'),(body,'vo*.webp',dest),(body,'Lilita.ttf',dest),(body,'renderer.js',dest)]:
+        for src in folder.glob(pattern):
+            (target/src.name).write_bytes(src.read_bytes())
+    (dest/'data.js').write_text('window.MFBodyRigs='+encode(rigs)+';const pieces='+encode(items)+',heads='+encode(heads)+';')
+    (site/'menu-preview.html').write_bytes((body/'menu-preview.html').read_bytes())
 if __name__=='__main__':publish(Path(sys.argv[1]))
