@@ -137,7 +137,23 @@
       "locked": true,
       "rewardOnly": true,
       "purchasable": false,
-      "unlockId": "voestrela"
+      "unlockId": "voestrela",
+      "individualLayouts": {
+        "front": {
+          "x": 0,
+          "y": -143,
+          "w": 103,
+          "z": 102,
+          "baseWidth": 260
+        },
+        "back": {
+          "x": 0,
+          "y": -143,
+          "w": 103,
+          "z": 102,
+          "baseWidth": 260
+        }
+      }
     },
     {
       "id": "vocarame",
@@ -159,7 +175,23 @@
       "locked": true,
       "rewardOnly": true,
       "purchasable": false,
-      "unlockId": "vocarame"
+      "unlockId": "vocarame",
+      "individualLayouts": {
+        "front": {
+          "x": 0,
+          "y": -143,
+          "w": 103,
+          "z": 102,
+          "baseWidth": 260
+        },
+        "back": {
+          "x": 0,
+          "y": -143,
+          "w": 103,
+          "z": 102,
+          "baseWidth": 260
+        }
+      }
     },
     {
       "id": "vorosa",
@@ -181,7 +213,23 @@
       "locked": true,
       "rewardOnly": true,
       "purchasable": false,
-      "unlockId": "vorosa"
+      "unlockId": "vorosa",
+      "individualLayouts": {
+        "front": {
+          "x": 0,
+          "y": -143,
+          "w": 103,
+          "z": 102,
+          "baseWidth": 260
+        },
+        "back": {
+          "x": 0,
+          "y": -143,
+          "w": 103,
+          "z": 102,
+          "baseWidth": 260
+        }
+      }
     },
     {
       "id": "vonoite",
@@ -203,7 +251,23 @@
       "locked": true,
       "rewardOnly": true,
       "purchasable": false,
-      "unlockId": "vonoite"
+      "unlockId": "vonoite",
+      "individualLayouts": {
+        "front": {
+          "x": 0,
+          "y": -143,
+          "w": 103,
+          "z": 102,
+          "baseWidth": 260
+        },
+        "back": {
+          "x": 0,
+          "y": -143,
+          "w": 103,
+          "z": 102,
+          "baseWidth": 260
+        }
+      }
     }
   ]
 }
