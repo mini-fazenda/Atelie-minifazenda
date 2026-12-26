@@ -1,0 +1,209 @@
+{
+  "season": "velho-oeste-2027",
+  "items": [
+    {
+      "id": "voxeri",
+      "name": "Xerife do Vale",
+      "audience": "homem",
+      "category": "clothes",
+      "bodyRig": {
+        "version": 1,
+        "id": "voxeri"
+      },
+      "animations": {
+        "walkFront": {
+          "src": "assets/b66360fdc33e66d644223abc.gif"
+        },
+        "walkBack": {
+          "src": "assets/e8ae0e97a67ceb62345b4838.gif"
+        },
+        "idleFront": {
+          "src": "assets/6142d1b29052edafb5ac9dc3.gif"
+        },
+        "idleBack": {
+          "src": "assets/8d306c6fc61295b1a865a9a2.gif"
+        }
+      },
+      "hidden": true,
+      "locked": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "voxeri"
+    },
+    {
+      "id": "vocow",
+      "name": "Cowboy do Sertão",
+      "audience": "homem",
+      "category": "clothes",
+      "bodyRig": {
+        "version": 1,
+        "id": "vocow"
+      },
+      "animations": {
+        "walkFront": {
+          "src": "assets/b66360fdc33e66d644223abc.gif"
+        },
+        "walkBack": {
+          "src": "assets/e8ae0e97a67ceb62345b4838.gif"
+        },
+        "idleFront": {
+          "src": "assets/6142d1b29052edafb5ac9dc3.gif"
+        },
+        "idleBack": {
+          "src": "assets/8d306c6fc61295b1a865a9a2.gif"
+        }
+      },
+      "hidden": true,
+      "locked": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "vocow"
+    },
+    {
+      "id": "voxerifa",
+      "name": "Xerife da Fronteira",
+      "audience": "mulher",
+      "category": "clothes",
+      "bodyRig": {
+        "version": 1,
+        "id": "voxerifa"
+      },
+      "animations": {
+        "walkFront": {
+          "src": "assets/b66360fdc33e66d644223abc.gif"
+        },
+        "walkBack": {
+          "src": "assets/e8ae0e97a67ceb62345b4838.gif"
+        },
+        "idleFront": {
+          "src": "assets/6142d1b29052edafb5ac9dc3.gif"
+        },
+        "idleBack": {
+          "src": "assets/8d306c6fc61295b1a865a9a2.gif"
+        }
+      },
+      "hidden": true,
+      "locked": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "voxerifa"
+    },
+    {
+      "id": "vorodeio",
+      "name": "Cowgirl do Rodeio",
+      "audience": "mulher",
+      "category": "clothes",
+      "bodyRig": {
+        "version": 1,
+        "id": "vorodeio"
+      },
+      "animations": {
+        "idleFront": {
+          "src": "assets/e9833bf549808dd4fede3e25.gif"
+        },
+        "idleBack": {
+          "src": "assets/73f0da1822e5ad04262fb179.gif"
+        },
+        "walkFront": {
+          "src": "assets/024a86ca042a21dc5efb9bfd.gif"
+        },
+        "walkBack": {
+          "src": "assets/41a0f3c1c5901f0aeb7f2a6e.gif"
+        }
+      },
+      "hidden": true,
+      "locked": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "vorodeio"
+    },
+    {
+      "id": "voestrela",
+      "name": "Chapéu de xerife",
+      "audience": "ambos",
+      "category": "accessories",
+      "views": {
+        "front": {
+          "src": "acessorios/voestrela-front.webp",
+          "name": "Chapéu de xerife"
+        },
+        "back": {
+          "src": "acessorios/voestrela-back.webp",
+          "name": "Chapéu de xerife"
+        }
+      },
+      "src": "acessorios/voestrela-front.webp",
+      "hidden": true,
+      "locked": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "voestrela"
+    },
+    {
+      "id": "vocarame",
+      "name": "Chapéu de cowboy",
+      "audience": "ambos",
+      "category": "accessories",
+      "views": {
+        "front": {
+          "src": "acessorios/vocarame-front.webp",
+          "name": "Chapéu de cowboy"
+        },
+        "back": {
+          "src": "acessorios/vocarame-back.webp",
+          "name": "Chapéu de cowboy"
+        }
+      },
+      "src": "acessorios/vocarame-front.webp",
+      "hidden": true,
+      "locked": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "vocarame"
+    },
+    {
+      "id": "vorosa",
+      "name": "Chapéu de rodeio",
+      "audience": "ambos",
+      "category": "accessories",
+      "views": {
+        "front": {
+          "src": "acessorios/vorosa-front.webp",
+          "name": "Chapéu de rodeio"
+        },
+        "back": {
+          "src": "acessorios/vorosa-back.webp",
+          "name": "Chapéu de rodeio"
+        }
+      },
+      "src": "acessorios/vorosa-front.webp",
+      "hidden": true,
+      "locked": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "vorosa"
+    },
+    {
+      "id": "vonoite",
+      "name": "Chapéu de forasteiro",
+      "audience": "ambos",
+      "category": "accessories",
+      "views": {
+        "front": {
+          "src": "acessorios/vonoite-front.webp",
+          "name": "Chapéu de forasteiro"
+        },
+        "back": {
+          "src": "acessorios/vonoite-back.webp",
+          "name": "Chapéu de forasteiro"
+        }
+      },
+      "src": "acessorios/vonoite-front.webp",
+      "hidden": true,
+      "locked": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "vonoite"
+    }
+  ]
+}
