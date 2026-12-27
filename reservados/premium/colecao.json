@@ -184,13 +184,14 @@
         }
       },
       "headId": "pegrandecab",
-      "scaleX": 1.86,
+      "scaleX": 1.58,
       "hidden": true,
       "locked": true,
       "premium": true,
       "rewardOnly": true,
       "purchasable": false,
-      "unlockId": "pegrande"
+      "unlockId": "pegrande",
+      "linkedHead": "pegrandecab"
     },
     {
       "id": "solbravocab",
@@ -430,7 +431,8 @@
       "premium": true,
       "rewardOnly": true,
       "purchasable": false,
-      "unlockId": "pegrandecab"
+      "unlockId": "pegrandecab",
+      "requiresOutfit": "pegrande"
     },
     {
       "id": "luacinzahair",

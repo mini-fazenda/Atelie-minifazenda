@@ -123,6 +123,16 @@ function paint(s,now){
    g.quadraticCurveTo(kneeX+r,kneeY,hipX+r,hipY);
    g.closePath();
   }
+  // Pernas de fantasia com contorno próprio, sem o recorte de calça.
+  if(boot.furSprite){
+   g.save();
+   g.translate(hipX,hipY);
+   g.rotate(-Math.atan2(ankleX-hipX,ankleY-hipY));
+   g.scale(1,Math.hypot(ankleX-hipX,ankleY-hipY)/58);
+   g.translate(-parts[shin].pivot[0],-parts[shin].pivot[1]);
+   draw(shin);
+   g.restore();
+  }else{
   g.save();outline();g.fillStyle=boot.color;g.fill();g.clip();
   function fabric(name,x,y,radians){
    const part=parts[name];
@@ -133,6 +143,7 @@ function paint(s,now){
   fabric(shin,kneeX,kneeY,-Math.atan2(ankleX-kneeX,ankleY-kneeY));
   g.restore();
   outline();g.lineWidth=3.2;g.lineJoin='round';g.strokeStyle='#211912';g.stroke();
+  }
   g.save();g.translate(ankleX,ankleY);g.rotate(angle+boot.rest);g.translate(-footX,-footY);
   draw(shoe);g.restore();
  }
