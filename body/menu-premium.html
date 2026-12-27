@@ -13,7 +13,7 @@ nav,.group{display:grid;grid-template-columns:1fr 1fr;gap:9px}nav{width:100%}but
 <main><header><small>ATELIÊ • VILA DA COLHEITA</small><h1>Fronteira Premium</h1></header>
 <article><aside><canvas width="720" height="880" aria-label="Personagem em prévia"></canvas><nav><button id="turn">Ver costas</button><button id="move">Caminhar</button></nav></aside>
 <section><h2>Trajes</h2><div class="group" id="clothes"></div><h2>Acessórios</h2><div class="group" id="hats"></div></section></article><footer id="note">Prévia da coleção • Peças bloqueadas no jogo</footer></main>
-<script src="preview-premium/data.js"></script><script src="preview-premium/renderer.js"></script>
+<script src="preview-premium/data.js?v=vila3"></script><script src="preview-premium/renderer.js"></script>
 <script>
 const $=s=>document.querySelector(s),g=$('canvas').getContext('2d'),cache=new Map(),actor={x:0,y:0}
 let outfit=0,hat=6,back=false,walk=false,ref
@@ -24,7 +24,7 @@ function refresh(){
  document.querySelectorAll('.group button').forEach((b,i)=>b.setAttribute('aria-pressed',i===outfit||i===hat))
  $('#turn').textContent=back?'Ver frente':'Ver costas';$('#move').textContent=walk?'Parar':'Caminhar'
 }
-pieces.forEach((it,i)=>{const b=document.createElement('button'),img=new Image();img.src='preview-premium/'+(i<6?it.id+'.webp':it.src+'?v=cartoon2');img.alt='';b.append(img,it.name);b.onclick=()=>{if(i<6){outfit=i;hat=i+6}else hat=i;refresh()};$(i<6?'#clothes':'#hats').append(b)})
+pieces.forEach((it,i)=>{const b=document.createElement('button'),img=new Image();img.src='preview-premium/'+(i<6?it.id+'.webp?v=vila3':it.src+'?v=vila3');img.alt='';b.append(img,it.name);b.onclick=()=>{if(i<6){outfit=i;hat=i+6}else hat=i;refresh()};$(i<6?'#clothes':'#hats').append(b)})
 $('#turn').onclick=()=>{back=!back;refresh()};$('#move').onclick=()=>{walk=!walk;refresh()}
 function frame(t){
  g.setTransform(2,0,0,2,360,490);g.clearRect(-180,-245,360,440)
@@ -33,7 +33,7 @@ function frame(t){
  const dir=back?'back':'front',dy=walk?Math.sin(t*.01257)*2:Math.sin(t*.0021)
  function layer(src,x,y,w){let im=imageFor(src);if(!im.naturalWidth)return;w*=2.6;let h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x-w/2,y-h/2+dy,w,h)}
  if(!pieces[hat].hideHead)for(const part of heads[pieces[outfit].audience==="mulher"?"mulher":"homem"][dir])layer(...part)
- const h=pieces[hat],pos=h.individualLayouts[dir];layer('preview-premium/'+h.views[dir].src+'?v=cartoon2',pos.x,pos.y,pos.w)
+ const h=pieces[hat],pos=h.individualLayouts[dir];layer('preview-premium/'+h.views[dir].src+'?v=vila3',pos.x,pos.y,pos.w)
  requestAnimationFrame(frame)
 }
 refresh();requestAnimationFrame(frame)
