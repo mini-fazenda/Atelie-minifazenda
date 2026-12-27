@@ -13,11 +13,31 @@ nav,.group{display:grid;grid-template-columns:1fr 1fr;gap:9px}nav{width:100%}but
 <main><header><small>ATELIÊ • VILA DA COLHEITA</small><h1>Fronteira Premium</h1></header>
 <article><aside><canvas width="720" height="880" aria-label="Personagem em prévia"></canvas><nav><button id="turn">Ver costas</button><button id="move">Caminhar</button></nav><p id="setInfo" role="status" hidden>Pé Grande usa corpo e pelagem juntos. Selecione outro traje para trocar o cabelo ou o chapéu.</p></aside>
 <section><h2>Trajes</h2><div class="group" id="clothes"></div><h2>Cabelos</h2><div class="group" id="hair"></div><h2>Acessórios</h2><div class="group" id="hats"></div></section></article><footer id="note">Prévia da coleção • Peças bloqueadas no jogo</footer></main>
-<script src="preview-premium/data.js?v=vila7"></script><script src="preview-premium/renderer.js?v=vila7"></script>
+<script src="preview-premium/data.js?v=vila8"></script><script src="preview-premium/renderer.js?v=vila8"></script>
 <script>
 const $=s=>document.querySelector(s),g=$('canvas').getContext('2d'),cache=new Map(),actor={x:0,y:0}
 let outfit=0,hat=6,hair=-1,back=false,walk=false,ref
 function imageFor(src){if(!cache.has(src)){let i=new Image();i.src=src;i.onerror=()=>$('#note').textContent='Falha ao carregar uma peça. Atualize a página.';cache.set(src,i)}return cache.get(src)}
+let nextBlink,blinkAgain=false,lastMask
+function drawBlink(it,dir,pos,t,dy){
+ const anim=it.views[dir].blink
+ if(!anim)return
+ const sheet=imageFor('preview-premium/'+anim.src+'?v=vila8')
+ if(!sheet.naturalWidth||t<nextBlink)return
+ const elapsed=t-nextBlink,close=anim.frames*anim.stepMs,total=2*close+anim.holdMs
+ if(elapsed>=total){
+  blinkAgain=!blinkAgain&&Math.random()<.2
+  nextBlink=t+(blinkAgain?145:anim.minMs+Math.random()*(anim.maxMs-anim.minMs))
+  return
+ }
+ const i=Math.min(anim.frames-1,Math.floor(Math.min(elapsed,total-elapsed)/anim.stepMs))
+ const face=imageFor('preview-premium/'+it.views[dir].src+'?v=vila8')
+ if(!face.naturalWidth)return
+ const scale=pos.w*2.6/face.naturalWidth
+ g.drawImage(sheet,i*anim.width,0,anim.width,anim.height,
+  pos.x+(anim.x-face.naturalWidth/2)*scale,pos.y+dy+(anim.y-face.naturalHeight/2)*scale,
+  anim.width*scale,anim.height*scale)
+}
 function refresh(){
  const it=pieces[outfit],p=(walk?'walk':'idle')+(back?'Back':'Front')
  const linked=it.linkedHead
@@ -31,7 +51,7 @@ function refresh(){
  })
  $('#turn').textContent=back?'Ver frente':'Ver costas';$('#move').textContent=walk?'Parar':'Caminhar'
 }
-pieces.forEach((it,i)=>{const b=document.createElement('button'),img=new Image();img.src='preview-premium/'+(i<6?it.id+'.webp?v=vila7':it.src+'?v=vila7');img.alt='';b.append(img,it.name);b.item=i
+pieces.forEach((it,i)=>{const b=document.createElement('button'),img=new Image();img.src='preview-premium/'+(i<6?it.id+'.webp?v=vila8':it.src+'?v=vila8');img.alt='';b.append(img,it.name);b.item=i
  b.onclick=()=>{
   if(pieces[outfit].linkedHead&&it.category!=='clothes')return
   if(it.requiresOutfit)outfit=pieces.findIndex(x=>x.id===it.requiresOutfit)
@@ -48,9 +68,14 @@ function frame(t){
  const body=MFBody.sample(ref,actor,t,true);const sx=pieces[outfit].scaleX;if(body)g.drawImage(body,2-93.6*sx,72-83.36,187.2*sx,166.72)
  const dir=back?'back':'front',dy=walk?Math.sin(t*.01257)*2:Math.sin(t*.0021)
  function layer(src,x,y,w){let im=imageFor(src);if(!im.naturalWidth)return;w*=2.6;let h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x-w/2,y-h/2+dy,w,h)}
- function equip(it){const pos=it.individualLayouts[dir];layer('preview-premium/'+it.views[dir].src+'?v=vila7',pos.x,pos.y,pos.w)}
+ function equip(it){const pos=it.individualLayouts[dir];layer('preview-premium/'+it.views[dir].src+'?v=vila8',pos.x,pos.y,pos.w)}
  const base=heads[pieces[outfit].audience==="mulher"?"mulher":"homem"][dir]
- if(pieces[hair]?.hideHead)equip(pieces[hair])
+ const mask=pieces[hair]?.hideHead?pieces[hair]:null
+ if(lastMask!==mask){lastMask=mask;blinkAgain=false;nextBlink=t+(mask?.views.front.blink?.firstMs||0)}
+ if(mask){
+  equip(mask)
+  drawBlink(mask,dir,mask.individualLayouts[dir],t,dy)
+ }
  else {
   layer(...base[0])
   if(hair>=0)equip(pieces[hair]);else layer(...base[1])

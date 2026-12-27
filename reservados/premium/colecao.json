@@ -401,7 +401,20 @@
       "views": {
         "front": {
           "name": "Pelagem do Pé Grande",
-          "src": "cabelos/pegrande-front.webp"
+          "src": "cabelos/pegrande-front.webp",
+          "blink": {
+            "src": "cabelos/pegrande-piscar.webp",
+            "x": 174,
+            "y": 202,
+            "width": 112,
+            "height": 90,
+            "frames": 5,
+            "stepMs": 16,
+            "holdMs": 70,
+            "firstMs": 1100,
+            "minMs": 3000,
+            "maxMs": 5300
+          }
         },
         "back": {
           "name": "Pelagem do Pé Grande",
@@ -413,15 +426,15 @@
       "individualLayouts": {
         "front": {
           "x": 0,
-          "y": -56,
-          "w": 120,
+          "y": -45,
+          "w": 128,
           "z": 4,
           "baseWidth": 260
         },
         "back": {
           "x": 0,
-          "y": -56,
-          "w": 120,
+          "y": -45,
+          "w": 128,
           "z": 4,
           "baseWidth": 260
         }
