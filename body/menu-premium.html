@@ -31,7 +31,7 @@ function drawBlink(it,dir,pos,t,dy){
   return
  }
  const i=Math.min(anim.frames-1,Math.floor(Math.min(elapsed,total-elapsed)/anim.stepMs))
- const face=imageFor('preview-premium/'+it.views[dir].src+'?v=vila8')
+ const face=imageFor('preview-premium/'+it.views[dir].src+'?v=vila9')
  if(!face.naturalWidth)return
  const scale=pos.w*2.6/face.naturalWidth
  g.drawImage(sheet,i*anim.width,0,anim.width,anim.height,
@@ -51,7 +51,7 @@ function refresh(){
  })
  $('#turn').textContent=back?'Ver frente':'Ver costas';$('#move').textContent=walk?'Parar':'Caminhar'
 }
-pieces.forEach((it,i)=>{const b=document.createElement('button'),img=new Image();img.src='preview-premium/'+(i<6?it.id+'.webp?v=vila8':it.src+'?v=vila8');img.alt='';b.append(img,it.name);b.item=i
+pieces.forEach((it,i)=>{const b=document.createElement('button'),img=new Image();img.src='preview-premium/'+(i<6?it.id+'.webp?v=vila8':it.src+'?v=vila9');img.alt='';b.append(img,it.name);b.item=i
  b.onclick=()=>{
   if(pieces[outfit].linkedHead&&it.category!=='clothes')return
   if(it.requiresOutfit)outfit=pieces.findIndex(x=>x.id===it.requiresOutfit)
@@ -68,7 +68,7 @@ function frame(t){
  const body=MFBody.sample(ref,actor,t,true);const sx=pieces[outfit].scaleX;if(body)g.drawImage(body,2-93.6*sx,72-83.36,187.2*sx,166.72)
  const dir=back?'back':'front',dy=walk?Math.sin(t*.01257)*2:Math.sin(t*.0021)
  function layer(src,x,y,w){let im=imageFor(src);if(!im.naturalWidth)return;w*=2.6;let h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x-w/2,y-h/2+dy,w,h)}
- function equip(it){const pos=it.individualLayouts[dir];layer('preview-premium/'+it.views[dir].src+'?v=vila8',pos.x,pos.y,pos.w)}
+ function equip(it){const pos=it.individualLayouts[dir];layer('preview-premium/'+it.views[dir].src+'?v=vila9',pos.x,pos.y,pos.w)}
  const base=heads[pieces[outfit].audience==="mulher"?"mulher":"homem"][dir]
  const mask=pieces[hair]?.hideHead?pieces[hair]:null
  if(lastMask!==mask){lastMask=mask;blinkAgain=false;nextBlink=t+(mask?.views.front.blink?.firstMs||0)}
