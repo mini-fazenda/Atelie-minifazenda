@@ -13,7 +13,7 @@ nav,.group{display:grid;grid-template-columns:1fr 1fr;gap:9px}nav{width:100%}but
 <main><header><small>ATELIÊ • VILA DA COLHEITA</small><h1>Fronteira Premium</h1></header>
 <article><aside><canvas width="720" height="880" aria-label="Personagem em prévia"></canvas><nav><button id="turn">Ver costas</button><button id="move">Caminhar</button></nav><p id="setInfo" role="status" hidden>Pé Grande usa corpo e pelagem juntos. Selecione outro traje para trocar o cabelo ou o chapéu.</p></aside>
 <section><h2>Trajes</h2><div class="group" id="clothes"></div><h2>Cabelos</h2><div class="group" id="hair"></div><h2>Acessórios</h2><div class="group" id="hats"></div></section></article><footer id="note">Prévia da coleção • Peças bloqueadas no jogo</footer></main>
-<script src="preview-premium/data.js?v=vila6"></script><script src="preview-premium/renderer.js?v=vila6"></script>
+<script src="preview-premium/data.js?v=vila7"></script><script src="preview-premium/renderer.js?v=vila7"></script>
 <script>
 const $=s=>document.querySelector(s),g=$('canvas').getContext('2d'),cache=new Map(),actor={x:0,y:0}
 let outfit=0,hat=6,hair=-1,back=false,walk=false,ref
@@ -31,7 +31,7 @@ function refresh(){
  })
  $('#turn').textContent=back?'Ver frente':'Ver costas';$('#move').textContent=walk?'Parar':'Caminhar'
 }
-pieces.forEach((it,i)=>{const b=document.createElement('button'),img=new Image();img.src='preview-premium/'+(i<6?it.id+'.webp?v=vila6':it.src+'?v=vila6');img.alt='';b.append(img,it.name);b.item=i
+pieces.forEach((it,i)=>{const b=document.createElement('button'),img=new Image();img.src='preview-premium/'+(i<6?it.id+'.webp?v=vila7':it.src+'?v=vila7');img.alt='';b.append(img,it.name);b.item=i
  b.onclick=()=>{
   if(pieces[outfit].linkedHead&&it.category!=='clothes')return
   if(it.requiresOutfit)outfit=pieces.findIndex(x=>x.id===it.requiresOutfit)
@@ -48,7 +48,7 @@ function frame(t){
  const body=MFBody.sample(ref,actor,t,true);const sx=pieces[outfit].scaleX;if(body)g.drawImage(body,2-93.6*sx,72-83.36,187.2*sx,166.72)
  const dir=back?'back':'front',dy=walk?Math.sin(t*.01257)*2:Math.sin(t*.0021)
  function layer(src,x,y,w){let im=imageFor(src);if(!im.naturalWidth)return;w*=2.6;let h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x-w/2,y-h/2+dy,w,h)}
- function equip(it){const pos=it.individualLayouts[dir];layer('preview-premium/'+it.views[dir].src+'?v=vila6',pos.x,pos.y,pos.w)}
+ function equip(it){const pos=it.individualLayouts[dir];layer('preview-premium/'+it.views[dir].src+'?v=vila7',pos.x,pos.y,pos.w)}
  const base=heads[pieces[outfit].audience==="mulher"?"mulher":"homem"][dir]
  if(pieces[hair]?.hideHead)equip(pieces[hair])
  else {
