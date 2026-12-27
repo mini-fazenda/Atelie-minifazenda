@@ -124,4 +124,19 @@ def publish(site):
             (target/src.name).write_bytes(src.read_bytes())
     (dest/'data.js').write_text('window.MFBodyRigs='+encode(rigs)+';const pieces='+encode(items)+',heads='+encode(heads)+';')
     (site/'menu-preview.html').write_bytes((body/'menu-preview.html').read_bytes())
+    # Provador premium isolado, sem incluir recompensas no catálogo ativo.
+    premium=body.parent/'reservados'/'premium'
+    pieces=json.loads((premium/'colecao.json').read_text())['items']
+    assert len(pieces)==12 and all(x['hidden'] and x['locked'] and not x['purchasable'] for x in pieces)
+    dest=site/'preview-premium'
+    (dest/'acessorios').mkdir(parents=True,exist_ok=True)
+    for folder in ('body','thumbs','acessorios'):
+        for src in (premium/folder).glob('*.webp'):
+            target=dest/'acessorios' if folder=='acessorios' else dest
+            (target/src.name).write_bytes(src.read_bytes())
+    for name in ('Lilita.ttf','renderer.js'):
+        (dest/name).write_bytes((body/name).read_bytes())
+    db=json.loads((premium/'rigs.json').read_text())
+    (dest/'data.js').write_text('window.MFBodyRigs='+encode(db)+';const pieces='+encode(pieces)+',heads='+encode(heads)+';')
+    (site/'menu-premium.html').write_bytes((body/'menu-premium.html').read_bytes())
 if __name__=='__main__':publish(Path(sys.argv[1]))

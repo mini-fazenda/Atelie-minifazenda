@@ -1,0 +1,40 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fronteira Premium • Ateliê da Vila</title>
+<style>
+@font-face{font-family:Lilita;src:url("preview-premium/Lilita.ttf")}*{box-sizing:border-box}
+body{margin:0;background:#f3e4c7;color:#4c2918;font:16px system-ui;min-height:100svh;display:grid;place-items:center;padding:16px}
+main{width:min(850px,100%)}header{text-align:center;margin-bottom:16px}small{font-weight:800;letter-spacing:2px;font-size:11px;color:#87542d}h1,h2,button{font-family:Lilita,system-ui;font-weight:normal}h1{font-size:clamp(32px,6vw,48px);margin:0}h2{margin:0 0 10px;font-size:23px}
+article{display:grid;grid-template-columns:42% 1fr;background:#fff7e5;border:3px solid #66391f;border-radius:26px;overflow:hidden;box-shadow:0 6px #a76c40}
+section{padding:22px}aside{background:radial-gradient(ellipse at 50% 45%,#fff1bb,#e5b67b);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+canvas{width:100%;max-height:440px;object-fit:contain;aspect-ratio:360/440}
+nav,.group{display:grid;grid-template-columns:1fr 1fr;gap:9px}nav{width:100%}button{cursor:pointer;border:2px solid #af8357;border-radius:13px;background:#ffedc5;color:#562e18;padding:9px;font-size:16px;line-height:1.15}button[aria-pressed=true]{background:#c5e3cc;border-color:#225f55;color:#164d42;box-shadow:0 2px #225f55}button:focus-visible{outline:3px solid #1362af}button img{width:100%;height:80px;object-fit:contain;display:block}.group+h2{margin-top:20px}footer{text-align:center;font-size:13px;margin-top:18px}
+@media(max-width:640px){body{padding:10px;display:block}header{margin:0 0 7px}article{display:block}aside{padding:6px 12px 10px}canvas{height:clamp(215px,34svh,320px)}section{padding:12px}.group{grid-template-columns:repeat(4,1fr);gap:5px}button{font-size:14px;padding:7px 3px}.group button{font-size:12px}button img{height:52px}h2{font-size:19px;margin-bottom:5px}.group+h2{margin-top:12px}}
+.group{grid-template-columns:repeat(3,1fr)}button img{height:72px}button{font-size:15px}aside{min-width:0}@media(max-width:640px){.group button{font-size:13px}button img{height:48px}aside{position:sticky;top:0;z-index:2}article{overflow:visible}aside{border-radius:23px 23px 0 0}} </style>
+<main><header><small>ATELIÊ • VILA DA COLHEITA</small><h1>Fronteira Premium</h1></header>
+<article><aside><canvas width="720" height="880" aria-label="Personagem em prévia"></canvas><nav><button id="turn">Ver costas</button><button id="move">Caminhar</button></nav></aside>
+<section><h2>Trajes</h2><div class="group" id="clothes"></div><h2>Acessórios</h2><div class="group" id="hats"></div></section></article><footer id="note">Prévia da coleção • Peças bloqueadas no jogo</footer></main>
+<script src="preview-premium/data.js"></script><script src="preview-premium/renderer.js"></script>
+<script>
+const $=s=>document.querySelector(s),g=$('canvas').getContext('2d'),cache=new Map(),actor={x:0,y:0}
+let outfit=0,hat=6,back=false,walk=false,ref
+function imageFor(src){if(!cache.has(src)){let i=new Image();i.src=src;i.onerror=()=>$('#note').textContent='Falha ao carregar uma peça. Atualize a página.';cache.set(src,i)}return cache.get(src)}
+function refresh(){
+ const it=pieces[outfit],p=(walk?'walk':'idle')+(back?'Back':'Front')
+ ref=MFBody.resolve(it.animations[p].src,it.audience==='ambos'?'homem':it.audience,p,it.id)
+ document.querySelectorAll('.group button').forEach((b,i)=>b.setAttribute('aria-pressed',i===outfit||i===hat))
+ $('#turn').textContent=back?'Ver frente':'Ver costas';$('#move').textContent=walk?'Parar':'Caminhar'
+}
+pieces.forEach((it,i)=>{const b=document.createElement('button'),img=new Image();img.src='preview-premium/'+(i<6?it.id+'.webp':it.src+'?v=cartoon2');img.alt='';b.append(img,it.name);b.onclick=()=>{if(i<6){outfit=i;hat=i+6}else hat=i;refresh()};$(i<6?'#clothes':'#hats').append(b)})
+$('#turn').onclick=()=>{back=!back;refresh()};$('#move').onclick=()=>{walk=!walk;refresh()}
+function frame(t){
+ g.setTransform(2,0,0,2,360,490);g.clearRect(-180,-245,360,440)
+ g.fillStyle='#80451536';g.beginPath();g.ellipse(0,139,69,10,0,0,Math.PI*2);g.fill()
+ const body=MFBody.sample(ref,actor,t,true);const sx=pieces[outfit].scaleX;if(body)g.drawImage(body,2-93.6*sx,72-83.36,187.2*sx,166.72)
+ const dir=back?'back':'front',dy=walk?Math.sin(t*.01257)*2:Math.sin(t*.0021)
+ function layer(src,x,y,w){let im=imageFor(src);if(!im.naturalWidth)return;w*=2.6;let h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x-w/2,y-h/2+dy,w,h)}
+ if(!pieces[hat].hideHead)for(const part of heads[pieces[outfit].audience==="mulher"?"mulher":"homem"][dir])layer(...part)
+ const h=pieces[hat],pos=h.individualLayouts[dir];layer('preview-premium/'+h.views[dir].src+'?v=cartoon2',pos.x,pos.y,pos.w)
+ requestAnimationFrame(frame)
+}
+refresh();requestAnimationFrame(frame)
+</script></html>

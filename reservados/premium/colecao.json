@@ -1,0 +1,436 @@
+{
+  "items": [
+    {
+      "id": "solbravo",
+      "name": "Bento • Sol Bravo",
+      "audience": "homem",
+      "category": "clothes",
+      "bodyRig": {
+        "version": 1,
+        "id": "solbravo"
+      },
+      "animations": {
+        "walkFront": {
+          "src": "assets/b66360fdc33e66d644223abc.gif"
+        },
+        "walkBack": {
+          "src": "assets/e8ae0e97a67ceb62345b4838.gif"
+        },
+        "idleFront": {
+          "src": "assets/6142d1b29052edafb5ac9dc3.gif"
+        },
+        "idleBack": {
+          "src": "assets/8d306c6fc61295b1a865a9a2.gif"
+        }
+      },
+      "headId": "solbravocab",
+      "scaleX": 1,
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "solbravo"
+    },
+    {
+      "id": "luacinza",
+      "name": "Silas • Lua Cinza",
+      "audience": "homem",
+      "category": "clothes",
+      "bodyRig": {
+        "version": 1,
+        "id": "luacinza"
+      },
+      "animations": {
+        "walkFront": {
+          "src": "assets/b66360fdc33e66d644223abc.gif"
+        },
+        "walkBack": {
+          "src": "assets/e8ae0e97a67ceb62345b4838.gif"
+        },
+        "idleFront": {
+          "src": "assets/6142d1b29052edafb5ac9dc3.gif"
+        },
+        "idleBack": {
+          "src": "assets/8d306c6fc61295b1a865a9a2.gif"
+        }
+      },
+      "headId": "luacinzacab",
+      "scaleX": 1,
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "luacinza"
+    },
+    {
+      "id": "solflora",
+      "name": "Rosa • Sol Bravo",
+      "audience": "mulher",
+      "category": "clothes",
+      "bodyRig": {
+        "version": 1,
+        "id": "solflora"
+      },
+      "animations": {
+        "walkFront": {
+          "src": "assets/b66360fdc33e66d644223abc.gif"
+        },
+        "walkBack": {
+          "src": "assets/e8ae0e97a67ceb62345b4838.gif"
+        },
+        "idleFront": {
+          "src": "assets/6142d1b29052edafb5ac9dc3.gif"
+        },
+        "idleBack": {
+          "src": "assets/8d306c6fc61295b1a865a9a2.gif"
+        }
+      },
+      "headId": "solfloracab",
+      "scaleX": 1,
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "solflora"
+    },
+    {
+      "id": "luarubi",
+      "name": "Luzia • Lua Rubra",
+      "audience": "mulher",
+      "category": "clothes",
+      "bodyRig": {
+        "version": 1,
+        "id": "luarubi"
+      },
+      "animations": {
+        "idleFront": {
+          "src": "assets/e9833bf549808dd4fede3e25.gif"
+        },
+        "idleBack": {
+          "src": "assets/73f0da1822e5ad04262fb179.gif"
+        },
+        "walkFront": {
+          "src": "assets/024a86ca042a21dc5efb9bfd.gif"
+        },
+        "walkBack": {
+          "src": "assets/41a0f3c1c5901f0aeb7f2a6e.gif"
+        }
+      },
+      "headId": "luarubicab",
+      "scaleX": 1,
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "luarubi"
+    },
+    {
+      "id": "jademaia",
+      "name": "Tecelã de Jade",
+      "audience": "mulher",
+      "category": "clothes",
+      "bodyRig": {
+        "version": 1,
+        "id": "jademaia"
+      },
+      "animations": {
+        "idleFront": {
+          "src": "assets/e9833bf549808dd4fede3e25.gif"
+        },
+        "idleBack": {
+          "src": "assets/73f0da1822e5ad04262fb179.gif"
+        },
+        "walkFront": {
+          "src": "assets/024a86ca042a21dc5efb9bfd.gif"
+        },
+        "walkBack": {
+          "src": "assets/41a0f3c1c5901f0aeb7f2a6e.gif"
+        }
+      },
+      "headId": "jademaiacab",
+      "scaleX": 1,
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "jademaia"
+    },
+    {
+      "id": "pegrande",
+      "name": "Pé Grande",
+      "audience": "ambos",
+      "category": "clothes",
+      "bodyRig": {
+        "version": 1,
+        "id": "pegrande"
+      },
+      "animations": {
+        "walkFront": {
+          "src": "assets/b66360fdc33e66d644223abc.gif"
+        },
+        "walkBack": {
+          "src": "assets/e8ae0e97a67ceb62345b4838.gif"
+        },
+        "idleFront": {
+          "src": "assets/6142d1b29052edafb5ac9dc3.gif"
+        },
+        "idleBack": {
+          "src": "assets/8d306c6fc61295b1a865a9a2.gif"
+        }
+      },
+      "headId": "pegrandecab",
+      "scaleX": 1.49,
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "pegrande"
+    },
+    {
+      "id": "solbravocab",
+      "category": "accessories",
+      "name": "Sol de cobre",
+      "audience": "ambos",
+      "views": {
+        "front": {
+          "name": "Sol de cobre",
+          "src": "acessorios/solbravo-front.webp"
+        },
+        "back": {
+          "name": "Sol de cobre",
+          "src": "acessorios/solbravo-back.webp"
+        }
+      },
+      "src": "acessorios/solbravo-front.webp",
+      "hideHead": false,
+      "individualLayouts": {
+        "front": {
+          "x": 0,
+          "y": -80,
+          "w": 120,
+          "z": 105,
+          "baseWidth": 260
+        },
+        "back": {
+          "x": 0,
+          "y": -80,
+          "w": 120,
+          "z": 105,
+          "baseWidth": 260
+        }
+      },
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "solbravocab"
+    },
+    {
+      "id": "luacinzacab",
+      "category": "accessories",
+      "name": "Lua de prata",
+      "audience": "ambos",
+      "views": {
+        "front": {
+          "name": "Lua de prata",
+          "src": "acessorios/luacinza-front.webp"
+        },
+        "back": {
+          "name": "Lua de prata",
+          "src": "acessorios/luacinza-back.webp"
+        }
+      },
+      "src": "acessorios/luacinza-front.webp",
+      "hideHead": false,
+      "individualLayouts": {
+        "front": {
+          "x": 0,
+          "y": -80,
+          "w": 120,
+          "z": 105,
+          "baseWidth": 260
+        },
+        "back": {
+          "x": 0,
+          "y": -80,
+          "w": 120,
+          "z": 105,
+          "baseWidth": 260
+        }
+      },
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "luacinzacab"
+    },
+    {
+      "id": "solfloracab",
+      "category": "accessories",
+      "name": "Flor do deserto",
+      "audience": "ambos",
+      "views": {
+        "front": {
+          "name": "Flor do deserto",
+          "src": "acessorios/solflora-front.webp"
+        },
+        "back": {
+          "name": "Flor do deserto",
+          "src": "acessorios/solflora-back.webp"
+        }
+      },
+      "src": "acessorios/solflora-front.webp",
+      "hideHead": false,
+      "individualLayouts": {
+        "front": {
+          "x": 0,
+          "y": -80,
+          "w": 120,
+          "z": 105,
+          "baseWidth": 260
+        },
+        "back": {
+          "x": 0,
+          "y": -80,
+          "w": 120,
+          "z": 105,
+          "baseWidth": 260
+        }
+      },
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "solfloracab"
+    },
+    {
+      "id": "luarubicab",
+      "category": "accessories",
+      "name": "Rosa noturna",
+      "audience": "ambos",
+      "views": {
+        "front": {
+          "name": "Rosa noturna",
+          "src": "acessorios/luarubi-front.webp"
+        },
+        "back": {
+          "name": "Rosa noturna",
+          "src": "acessorios/luarubi-back.webp"
+        }
+      },
+      "src": "acessorios/luarubi-front.webp",
+      "hideHead": false,
+      "individualLayouts": {
+        "front": {
+          "x": 0,
+          "y": -80,
+          "w": 120,
+          "z": 105,
+          "baseWidth": 260
+        },
+        "back": {
+          "x": 0,
+          "y": -80,
+          "w": 120,
+          "z": 105,
+          "baseWidth": 260
+        }
+      },
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "luarubicab"
+    },
+    {
+      "id": "jademaiacab",
+      "category": "accessories",
+      "name": "Faixa de jade",
+      "audience": "ambos",
+      "views": {
+        "front": {
+          "name": "Faixa de jade",
+          "src": "acessorios/jademaia-front.webp"
+        },
+        "back": {
+          "name": "Faixa de jade",
+          "src": "acessorios/jademaia-back.webp"
+        }
+      },
+      "src": "acessorios/jademaia-front.webp",
+      "hideHead": false,
+      "individualLayouts": {
+        "front": {
+          "x": 0,
+          "y": -80,
+          "w": 120,
+          "z": 105,
+          "baseWidth": 260
+        },
+        "back": {
+          "x": 0,
+          "y": -80,
+          "w": 120,
+          "z": 105,
+          "baseWidth": 260
+        }
+      },
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "jademaiacab"
+    },
+    {
+      "id": "pegrandecab",
+      "category": "accessories",
+      "name": "Máscara de Pé Grande",
+      "audience": "ambos",
+      "views": {
+        "front": {
+          "name": "Máscara de Pé Grande",
+          "src": "acessorios/pegrande-front.webp"
+        },
+        "back": {
+          "name": "Máscara de Pé Grande",
+          "src": "acessorios/pegrande-back.webp"
+        }
+      },
+      "src": "acessorios/pegrande-front.webp",
+      "hideHead": true,
+      "individualLayouts": {
+        "front": {
+          "x": 0,
+          "y": -80,
+          "w": 120,
+          "z": 105,
+          "baseWidth": 260
+        },
+        "back": {
+          "x": 0,
+          "y": -80,
+          "w": 120,
+          "z": 105,
+          "baseWidth": 260
+        }
+      },
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "pegrandecab"
+    }
+  ]
+}
