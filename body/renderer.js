@@ -194,7 +194,7 @@ function layout(ref,pos){
  const [x,y,w]=ref.layout;
  // Compensação do enquadramento antigo, mantendo os deltas do editor.
  const W=(pos.baseWidth||260)*.72*(pos.w||w)/w;
- return {x:2.108921+(pos.x??x)-x,y:72.304298+(pos.y??y)-y,w:W,h:W*height/width};
+ return {x:2.108921+(pos.x??x)-x,y:72.304298+(pos.y??y)-y,w:W*(db.rigs[ref.id]?.scaleX||1),h:W*height/width};
 }
 let current;
 function preview(src,gender,pose,id,pos,now){
@@ -207,5 +207,17 @@ function preview(src,gender,pose,id,pos,now){
  const box=layout(current.ref,pos);
  return {canvas,...box};
 }
-window.MFBody={resolve,sample,layout,preview,curves};
+// A pelagem é uma parte vinculada. As duas peças usam o mesmo recibo.
+function pair(sel,key){
+ if(key==='hair'&&sel.hair==='pegrandecab')sel.clothes='pegrande';
+ if(sel.clothes==='pegrande'){sel.hair='pegrandecab';sel.accessories=null}
+ else if(sel.hair==='pegrandecab')sel.hair=null;
+}
+function covered(sel,key){
+ return sel.clothes==='pegrande'&&['head','eyes','eyebrows','mouths','accessories'].includes(key);
+}
+function visibleReward(item){
+ return !item.hidden||!!window.mfUnlocked?.has(item.unlockId||item.id);
+}
+window.MFBody={pair,covered,visibleReward,resolve,sample,layout,preview,curves};
 })();

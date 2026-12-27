@@ -1,4 +1,5 @@
 """Instala sobre o site dos ZIPs validados. Não modifica os arquivos históricos."""
+import season
 import base64,gzip,hashlib,json,re,sys
 from pathlib import Path
 
@@ -44,6 +45,7 @@ def publish(site):
     db=json.loads((body/'rigs.js').read_text().split('=',1)[1].strip().rstrip(';'))
     assert db['version']==1
     files={'body/rigs.js':None,'body/renderer.js':None}
+    paths=season.install(site,body,cat,db)
     count=0
     for gender,c in cat['characters'].items():
         for it in [None,*c['items']['clothes']]:
@@ -62,12 +64,13 @@ def publish(site):
                     assert len(part['pivot'])==2 and (not part['parent'] or part['parent'] in v['parts'])
     (site/'body').mkdir(exist_ok=True)
     for path,expected in files.items():
-        raw=(body.parent/path).read_bytes()
+        raw=paths.get(path,body.parent/path).read_bytes()
+        if path=='body/rigs.js':raw=('window.MFBodyRigs='+encode(db)+';').encode()
         assert not expected or digest(raw)==expected,path
         (site/path).write_bytes(raw)
         files[path]=digest(raw)
     cards=(body/'cards.js').read_text()
-    editor=shop_cards(editor,cards)
+    editor=season.edit_admin(season.edit_shop(shop_cards(editor,cards)))
     # O exportador incorpora a ponte pronta, inclusive os recursos visuais.
     css=(body/'boutique.css').read_text()
     for token, path in [('FIELD', 'grama.webp'),('LILITA','Lilita.ttf')]:
@@ -76,9 +79,11 @@ def publish(site):
     bridge=site/'menu-bridge.js'
     source=bridge.read_text()
     assert source.count('// MF_BOUTIQUE')==1
+    source=source.replace('if(original)api()?.load?.(original);refresh();', 'window.mfUnlocked=unlocked;api()?.load?.(original);refresh();')
+    assert 'window.mfUnlocked' in source
     bridge.write_text(source.replace('// MF_BOUTIQUE',js))
     (site/'Lilita-OFL.txt').write_bytes((body/'Lilita-OFL.txt').read_bytes())
-    metadata={'version':1,'hashes':files,'cards':digest(cards.encode()),'menu':digest(bridge.read_bytes())}
+    metadata={'version':1,'season':digest((site/'velho-oeste.json').read_bytes()),'hashes':files,'cards':digest(cards.encode()),'menu':digest(bridge.read_bytes())}
     if cat.get('bodyArt')!=metadata:
         cat['bodyArt']=metadata
         cat['catalogVersion']=digest(encode(cat).encode())[:16]
@@ -92,6 +97,7 @@ def publish(site):
         assert menu.count(anchor)==1
         menu=menu.replace(anchor,block+'\n'+anchor)
         menu=menu.replace('<main class="box">','<script src="body/rigs.js?v=1"></script><script src="body/renderer.js?v=1"></script><main class="box">')
+    menu=season.edit_shop(menu)
     assert 'body/renderer.js' in menu
     menu=menu.replace('menu-bridge.js?v='+old,'menu-bridge.js?v='+version)
     project=base64.b64encode(gzip.compress(encode(cat).encode(),mtime=0)).decode()
