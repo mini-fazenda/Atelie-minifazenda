@@ -24,7 +24,7 @@ function refresh(){
  document.querySelectorAll('.group button').forEach((b,i)=>b.setAttribute('aria-pressed',i===outfit||i===hat))
  $('#turn').textContent=back?'Ver frente':'Ver costas';$('#move').textContent=walk?'Parar':'Caminhar'
 }
-pieces.forEach((it,i)=>{const b=document.createElement('button'),img=new Image();img.src='preview-oeste/'+(i<4?it.id+'.webp':it.src);img.alt='';b.append(img,it.name);b.onclick=()=>{if(i<4)outfit=i;else hat=i;refresh()};$(i<4?'#clothes':'#hats').append(b)})
+pieces.forEach((it,i)=>{const b=document.createElement('button'),img=new Image();img.src='preview-oeste/'+(i<4?it.id+'.webp':it.src+'?v=cartoon2');img.alt='';b.append(img,it.name);b.onclick=()=>{if(i<4)outfit=i;else hat=i;refresh()};$(i<4?'#clothes':'#hats').append(b)})
 $('#turn').onclick=()=>{back=!back;refresh()};$('#move').onclick=()=>{walk=!walk;refresh()}
 function frame(t){
  g.setTransform(2,0,0,2,360,490);g.clearRect(-180,-245,360,440)
@@ -33,7 +33,7 @@ function frame(t){
  const dir=back?'back':'front',dy=walk?Math.sin(t*.01257)*2:Math.sin(t*.0021)
  function layer(src,x,y,w){let im=imageFor(src);if(!im.naturalWidth)return;w*=2.6;let h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x-w/2,y-h/2+dy,w,h)}
  for(const part of heads[pieces[outfit].audience][dir])layer(...part)
- const h=pieces[hat],pos=h.individualLayouts[dir];layer('preview-oeste/'+h.views[dir].src,pos.x,pos.y,pos.w)
+ const h=pieces[hat],pos=h.individualLayouts[dir];layer('preview-oeste/'+h.views[dir].src+'?v=cartoon2',pos.x,pos.y,pos.w)
  requestAnimationFrame(frame)
 }
 refresh();requestAnimationFrame(frame)
