@@ -127,12 +127,13 @@ def publish(site):
     # Provador premium isolado, sem incluir recompensas no catálogo ativo.
     premium=body.parent/'reservados'/'premium'
     pieces=json.loads((premium/'colecao.json').read_text())['items']
-    assert len(pieces)==12 and all(x['hidden'] and x['locked'] and not x['purchasable'] for x in pieces)
+    assert len(pieces)==13 and all(x['hidden'] and x['locked'] and not x['purchasable'] for x in pieces)
     dest=site/'preview-premium'
     (dest/'acessorios').mkdir(parents=True,exist_ok=True)
-    for folder in ('body','thumbs','acessorios'):
+    for folder in ('body','thumbs','acessorios','cabelos'):
+        if folder=='cabelos': (dest/folder).mkdir(exist_ok=True)
         for src in (premium/folder).glob('*.webp'):
-            target=dest/'acessorios' if folder=='acessorios' else dest
+            target=dest/folder if folder in ('acessorios','cabelos') else dest
             (target/src.name).write_bytes(src.read_bytes())
     for name in ('Lilita.ttf','renderer.js'):
         (dest/name).write_bytes((body/name).read_bytes())

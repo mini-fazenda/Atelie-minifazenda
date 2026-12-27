@@ -184,7 +184,7 @@
         }
       },
       "headId": "pegrandecab",
-      "scaleX": 1.49,
+      "scaleX": 1.86,
       "hidden": true,
       "locked": true,
       "premium": true,
@@ -354,34 +354,34 @@
     },
     {
       "id": "jademaiacab",
-      "category": "accessories",
-      "name": "Faixa de jade",
+      "category": "hair",
+      "name": "Tranças de Jade",
       "audience": "ambos",
       "views": {
         "front": {
-          "name": "Faixa de jade",
-          "src": "acessorios/jademaia-front.webp"
+          "name": "Tranças de Jade",
+          "src": "cabelos/jademaia-front.webp"
         },
         "back": {
-          "name": "Faixa de jade",
-          "src": "acessorios/jademaia-back.webp"
+          "name": "Tranças de Jade",
+          "src": "cabelos/jademaia-back.webp"
         }
       },
-      "src": "acessorios/jademaia-front.webp",
+      "src": "cabelos/jademaia-front.webp",
       "hideHead": false,
       "individualLayouts": {
         "front": {
           "x": 0,
-          "y": -80,
+          "y": -56,
           "w": 120,
-          "z": 105,
+          "z": 4,
           "baseWidth": 260
         },
         "back": {
           "x": 0,
-          "y": -80,
+          "y": -56,
           "w": 120,
-          "z": 105,
+          "z": 4,
           "baseWidth": 260
         }
       },
@@ -394,34 +394,34 @@
     },
     {
       "id": "pegrandecab",
-      "category": "accessories",
-      "name": "Máscara de Pé Grande",
+      "category": "hair",
+      "name": "Pelagem do Pé Grande",
       "audience": "ambos",
       "views": {
         "front": {
-          "name": "Máscara de Pé Grande",
-          "src": "acessorios/pegrande-front.webp"
+          "name": "Pelagem do Pé Grande",
+          "src": "cabelos/pegrande-front.webp"
         },
         "back": {
-          "name": "Máscara de Pé Grande",
-          "src": "acessorios/pegrande-back.webp"
+          "name": "Pelagem do Pé Grande",
+          "src": "cabelos/pegrande-back.webp"
         }
       },
-      "src": "acessorios/pegrande-front.webp",
+      "src": "cabelos/pegrande-front.webp",
       "hideHead": true,
       "individualLayouts": {
         "front": {
           "x": 0,
-          "y": -80,
+          "y": -56,
           "w": 120,
-          "z": 105,
+          "z": 4,
           "baseWidth": 260
         },
         "back": {
           "x": 0,
-          "y": -80,
+          "y": -56,
           "w": 120,
-          "z": 105,
+          "z": 4,
           "baseWidth": 260
         }
       },
@@ -431,6 +431,46 @@
       "rewardOnly": true,
       "purchasable": false,
       "unlockId": "pegrandecab"
+    },
+    {
+      "id": "luacinzahair",
+      "category": "hair",
+      "name": "Cabelo do Silas",
+      "audience": "ambos",
+      "views": {
+        "front": {
+          "name": "Cabelo do Silas",
+          "src": "cabelos/luacinza-front.webp"
+        },
+        "back": {
+          "name": "Cabelo do Silas",
+          "src": "cabelos/luacinza-back.webp"
+        }
+      },
+      "src": "cabelos/luacinza-front.webp",
+      "hideHead": false,
+      "individualLayouts": {
+        "front": {
+          "x": 0,
+          "y": -56,
+          "w": 120,
+          "z": 4,
+          "baseWidth": 260
+        },
+        "back": {
+          "x": 0,
+          "y": -56,
+          "w": 120,
+          "z": 4,
+          "baseWidth": 260
+        }
+      },
+      "hidden": true,
+      "locked": true,
+      "premium": true,
+      "rewardOnly": true,
+      "purchasable": false,
+      "unlockId": "luacinzahair"
     }
   ]
 }
