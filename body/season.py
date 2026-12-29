@@ -1,6 +1,11 @@
 """Integra os dois lotes do Velho Oeste no catálogo usado pelo editor e pela loja."""
 import copy, hashlib, json
 
+# Peças do lote que saíram do passe e são vendidas na loja (preço em Grana Verde).
+LOJA={'jademaia':4}
+# Vêm junto com a roupa comprada, sem cobrança própria.
+CONJUNTO={'jademaiacab':'jademaia','vonoite':'jademaia'}
+
 def install(site,body,cat,db):
     rewards={}
     paths={}
@@ -16,7 +21,12 @@ def install(site,body,cat,db):
             key,category=it['id'],it['category']
             assert it['rewardOnly'] and it['hidden'] and not it['purchasable']
             it.update(price=0,season='velho-oeste-2027',unlockId=it.get('requiresOutfit',key))
-            if not it.get('requiresOutfit'):
+            if key in LOJA:
+                it.update(rewardOnly=False,hidden=False,locked=False,purchasable=True,currency='miniGrana',price=LOJA[key])
+                del it['unlockId']
+            elif key in CONJUNTO:
+                it.update(unlockId=CONJUNTO[key],bundle=CONJUNTO[key])
+            elif not it.get('requiresOutfit'):
                 assert key not in rewards
                 rewards[key]=dict(type='roupa',id=key,name=it['name'])
             if category=='clothes':
@@ -51,14 +61,14 @@ def install(site,body,cat,db):
                     else:it2=it
                     arr[arr.index(prior)]=copy.deepcopy(it2)
                 else:arr.append(copy.deepcopy(it))
-    assert len(rewards)==20
+    assert len(rewards)==17
     (site/'velho-oeste.json').write_text(json.dumps(list(rewards.values()),ensure_ascii=False,indent=2))
     return paths
 
 def edit_admin(html):
     if 'mfSeasonCode' in html:return html
     html=html.replace('<h2>Pequenos detalhes</h2>', '''<h2>Pequenos detalhes</h2>
-<details class="slot" id="passe-oeste"><summary>Velho Oeste · 20 códigos do passe</summary>
+<details class="slot" id="passe-oeste"><summary>Velho Oeste · 17 códigos do passe</summary>
 <p>Use o ID da peça na recompensa do tipo roupa. O código pegrande libera o conjunto inteiro.</p>
 <a href="velho-oeste.json" download>Baixar todos os códigos em JSON</a>
 <div id="mf-codes"></div></details>
@@ -68,7 +78,7 @@ def edit_admin(html):
  if(!list)return;
  const seen=new Set();list.replaceChildren();
  for(const c of Object.values(state.characters))for(const items of Object.values(c.items))for(const it of items){
-  if(!it.season||it.requiresOutfit||seen.has(it.id))continue;
+  if(!it.season||it.requiresOutfit||it.bundle||!it.rewardOnly||seen.has(it.id))continue;
   seen.add(it.id);
   const row=document.createElement('div'),name=document.createElement('span'),id=document.createElement('code'),copy=document.createElement('button');
   name.textContent=it.name;id.textContent=it.unlockId;name.append(document.createElement('br'),id);
@@ -78,7 +88,7 @@ def edit_admin(html):
  }
 }
 function mfSeasonCode(it,card){
- if(!it.season)return;
+ if(!it.season||!it.rewardOnly)return;
  const id=it.unlockId||it.id;
  const row=document.createElement('button');
  row.type='button';row.className='secondary';row.textContent='Copiar ID do passe';
@@ -87,7 +97,7 @@ function mfSeasonCode(it,card){
 }
 function renderItems(cat){""")
     html=html.replace("mfPurchaseEditor(cat,it,card);","mfPurchaseEditor(cat,it,card);mfSeasonCode(it,card);")
-    html=html.replace("it.unlockId=it.id;","it.unlockId=it.requiresOutfit||it.id;")
+    html=html.replace("it.unlockId=it.id;","it.unlockId=it.bundle||it.requiresOutfit||it.id;")
     html=html.replace("char().selected.clothes=id;","char().selected.clothes=id;MFBody.pair(char().selected,'clothes');")
     html=html.replace("char().selected[cat]=it.id;await persist();renderItems(cat);","char().selected[cat]=it.id;MFBody.pair(char().selected,cat);await persist();refresh();")
     html=html.replace("char().selected[cat]=null;await persist();renderItems(cat);","char().selected[cat]=null;MFBody.pair(char().selected,cat);await persist();refresh();")
