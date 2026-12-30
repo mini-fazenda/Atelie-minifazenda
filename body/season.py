@@ -1,10 +1,57 @@
-"""Integra os dois lotes do Velho Oeste no catálogo usado pelo editor e pela loja."""
+"""Integra o passe e a coleção do Velho Oeste no catálogo usado pelo editor e pela loja."""
 import copy, hashlib, json
 
 # Peças do lote que saíram do passe e são vendidas na loja (preço em Grana Verde).
 LOJA={'jademaia':4}
 # Vêm junto com a roupa comprada, sem cobrança própria.
 CONJUNTO={'jademaiacab':'jademaia','vonoite':'jademaia'}
+
+def install_collection(site,body,cat,db,asset,paths):
+    """Os dois recibos do pacote dão direito ao card e aos chapéus vinculados."""
+    root=body.parent/'reservados'/'oeste10'
+    suits={'homem':('noite','Corvo da Noite'),'mulher':('rosa','Rosa da Serra')}
+    codes={'collection':'oeste10','appearanceOwned':[],'profileCard':'oeste10-procurado'}
+    card=asset(root/'oeste-card.webp')
+
+    def register(items,ident,label,front,**more):
+        item=dict(id=ident,name=label,collection='oeste10',unlockId=ident,
+                  rewardOnly=True,hidden=True,locked=True,purchasable=False,price=0,
+                  src=front,views={'front':{'src':front,'name':label}})
+        item.update(more)
+        previous=next((row for row in items if row['id']==ident),None)
+        if previous is None:
+            items.append(item)
+        else:
+            if previous.get('individualLayouts'):
+                item['individualLayouts']=previous['individualLayouts']
+            previous.clear()
+            previous.update(item)
+
+    for gender,(key,label) in suits.items():
+        ident='oeste10-'+key
+        codes['appearanceOwned'].append(ident)
+        items=cat['characters'][gender]['items']
+        # Os sprites Godot usam os mesmos pivôs do corpo padrão.
+        rig=copy.deepcopy(db['rigs']['default'])
+        rig['layouts']={gender:rig['layouts'][gender]}
+        hats={}
+        for side,suffix in [('front',''),('back','-costas')]:
+            view=rig['views'][side.title()]
+            image=root/f'oeste-{key}{suffix}.webp'
+            view['file']=f'oeste10{key}-{side}.webp'
+            view['hash']=hashlib.sha256(image.read_bytes()).hexdigest()
+            paths['body/'+view['file']]=image
+            hats[side]={'src':asset(root/f'oeste-{key}-aba{suffix}.webp'),'name':label}
+        db['rigs'][ident]=rig
+        register(items['clothes'],ident,label,asset(root/f'oeste-{key}-mini.webp'),
+                 west=key,audience=gender,bodyRig={'id':ident,'version':1},
+                 animations={pose:{'src':src} for pose,src in rig['sources'].items()})
+        register(items['accessories'],ident+'-aba','Chapéu · '+label,hats['front']['src'],
+                 west=key,audience=gender,views=hats,unlockId=ident,requiresOutfit=ident,
+                 individualLayouts={side:dict(x=x,y=-136,w=92,z=400) for side,x in [('front',-2),('back',2)]})
+        register(items.setdefault('profileCard',[]),codes['profileCard'],'Procurado',card,west='procurado',audience='ambos')
+    (site/'colecao-oeste10.json').write_text(json.dumps(codes,ensure_ascii=False,indent=2))
+
 
 def install(site,body,cat,db):
     rewards={}
@@ -61,6 +108,7 @@ def install(site,body,cat,db):
                     else:it2=it
                     arr[arr.index(prior)]=copy.deepcopy(it2)
                 else:arr.append(copy.deepcopy(it))
+    install_collection(site,body,cat,db,asset,paths)
     assert len(rewards)==17
     (site/'velho-oeste.json').write_text(json.dumps(list(rewards.values()),ensure_ascii=False,indent=2))
     return paths
@@ -68,31 +116,37 @@ def install(site,body,cat,db):
 def edit_admin(html):
     if 'mfSeasonCode' in html:return html
     html=html.replace('<h2>Pequenos detalhes</h2>', '''<h2>Pequenos detalhes</h2>
+<details class="slot" id="colecao-oeste"><summary>Coleção Velho Oeste 1.0 · 3 códigos</summary>
+<p>A compra libera os dois trajes completos. Com os dois trajes, o card Procurado fica disponível automaticamente.</p>
+<a href="colecao-oeste10.json" download>Baixar códigos do pacote</a>
+<div id="mf-collection-codes"></div></details>
 <details class="slot" id="passe-oeste"><summary>Velho Oeste · 17 códigos do passe</summary>
 <p>Use o ID da peça na recompensa do tipo roupa. O código pegrande libera o conjunto inteiro.</p>
 <a href="velho-oeste.json" download>Baixar todos os códigos em JSON</a>
 <div id="mf-codes"></div></details>
-<style>.purchase-form select,.item select{min-width:0;max-width:100%}#mf-codes{display:grid;gap:5px;margin-top:12px;max-height:320px;overflow:auto}#mf-codes div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px;border-bottom:1px solid var(--line)}#mf-codes button{padding:6px 9px;font-size:12px}#mf-codes code{user-select:all}</style>''')
+<style>.purchase-form select,.item select{min-width:0;max-width:100%}#mf-codes,#mf-collection-codes{display:grid;gap:5px;margin-top:12px;max-height:320px;overflow:auto}#mf-codes div,#mf-collection-codes div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px;border-bottom:1px solid var(--line)}#mf-codes button{padding:6px 9px;font-size:12px}#mf-codes code,#mf-collection-codes code{user-select:all}</style>''')
     html=html.replace("function renderItems(cat){",  """function mfCodes(){
  const list=document.getElementById('mf-codes');
  if(!list)return;
- const seen=new Set();list.replaceChildren();
+ const collection=document.getElementById('mf-collection-codes');
+ const seen=new Set();list.replaceChildren();collection.replaceChildren();
  for(const c of Object.values(state.characters))for(const items of Object.values(c.items))for(const it of items){
-  if(!it.season||it.requiresOutfit||it.bundle||!it.rewardOnly||seen.has(it.id))continue;
+  if((!it.season&&!it.collection)||it.requiresOutfit||it.bundle||!it.rewardOnly||seen.has(it.id))continue;
   seen.add(it.id);
   const row=document.createElement('div'),name=document.createElement('span'),id=document.createElement('code'),copy=document.createElement('button');
   name.textContent=it.name;id.textContent=it.unlockId;name.append(document.createElement('br'),id);
   const json=JSON.stringify({type:'roupa',id:it.unlockId,name:it.name});
+  if(it.collection){row.append(name);mfSeasonCode(it,row);collection.append(row);continue;}
   copy.type='button';copy.textContent='Copiar JSON';copy.onclick=async()=>{try{await navigator.clipboard.writeText(json);copy.textContent='Copiado ✓'}catch{prompt('Recompensa',json)}};
   row.append(name,copy);list.append(row);
  }
 }
 function mfSeasonCode(it,card){
- if(!it.season||!it.rewardOnly)return;
+ if((!it.season&&!it.collection)||!it.rewardOnly)return;
  const id=it.unlockId||it.id;
  const row=document.createElement('button');
- row.type='button';row.className='secondary';row.textContent='Copiar ID do passe';
- row.onclick=async()=>{try{await navigator.clipboard.writeText(id);row.textContent='Copiado ✓'}catch{prompt('ID do passe',id)}};
+ row.type='button';row.className='secondary';row.textContent=it.collection?'Copiar ID da coleção':'Copiar ID do passe';
+ row.onclick=async()=>{try{await navigator.clipboard.writeText(id);row.textContent='Copiado ✓'}catch{prompt('ID de desbloqueio',id)}};
  card.append(row);
 }
 function renderItems(cat){""")
@@ -104,7 +158,7 @@ function renderItems(cat){""")
     html=html.replace("function sourceForLayer(k){","function sourceForLayer(k){if(MFBody.covered(char().selected,k))return null;")
     html=html.replace("facial=window.MFFaceEditor?.preview", "facial=original&&window.MFFaceEditor?.preview")
     html=html.replace("target=facial?null:layerColor","target=facial||c.selected.hair==='pegrandecab'?null:layerColor")
-    html=html.replace("im.src=itemForPose(cat,it,pose)||","im.src=it.season&&cat==='clothes'?it.src:itemForPose(cat,it,pose)||")
+    html=html.replace("im.src=itemForPose(cat,it,pose)||","im.src=(it.season||it.collection)&&cat==='clothes'?it.src:itemForPose(cat,it,pose)||")
     html=html.replace("function refresh(){document.querySelectorAll('[data-gender]')","function refresh(){mfCodes();MFBody.pair(char().selected,'clothes');document.querySelectorAll('[data-gender]')")
     return html
 
