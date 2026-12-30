@@ -209,6 +209,11 @@ function preview(src,gender,pose,id,pos,now){
 }
 // A pelagem é uma parte vinculada. As duas peças usam o mesmo recibo.
 function pair(sel,key){
+ const suits=['oeste10-noite','oeste10-rosa'];
+ const withHat=suits.find(id=>sel.accessories===id+'-aba');
+ if(key==='accessories'&&withHat)sel.clothes=withHat;
+ if(suits.includes(sel.clothes))sel.accessories=sel.clothes+'-aba';
+ else if(withHat)sel.accessories=null;
  if(key==='hair'&&sel.hair==='pegrandecab')sel.clothes='pegrande';
  if(sel.clothes==='pegrande'){sel.hair='pegrandecab';sel.accessories=null}
  else if(sel.hair==='pegrandecab')sel.hair=null;

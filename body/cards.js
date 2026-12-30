@@ -48,7 +48,9 @@ function bindOutfitCards(character){
    const image=document.createElement('img');
    image.alt=item.name;
    image.src=assetSource(item.views?.front)||assetSource(item.animations?.idleFront)||item.src||'';
-   canvas.replaceWith(image);
+   // As peças do catálogo também usam a animação da vitrine.
+   canvas.setAttribute('aria-label',item.name);
+   outfitCards.push({img:image,ctx:canvas.getContext('2d')});
    continue;
   }
   if(!garmentCache.has(name))garmentCache.set(name,garment(name));
@@ -62,6 +64,8 @@ function drawOutfitCards(now){
   if(!img.naturalWidth||ctx.canvas.closest('button').hidden)continue;
   const t=now/480;
   ctx.clearRect(0,0,304,304);ctx.save();ctx.scale(2,2);ctx.translate(76,76+2*Math.sin(t));ctx.rotate(.021*Math.cos(t));
-  ctx.drawImage(img,-76,-76,152,152);ctx.restore();
+  const scale=152/Math.max(img.naturalWidth,img.naturalHeight);
+  const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+  ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();
  }
 }
